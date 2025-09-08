@@ -1,0 +1,80 @@
+{
+    "input_dim": 34,
+    "num_classes": 40,
+    "ae_weight": 0.7,
+    "som_weight": 0.3,
+    "threshold": 0.15559477549421244,
+    "best_params": {},
+    "config": {
+        "som": {
+            "x": 10,
+            "y": 10,
+            "input_len": "None",
+            "sigma": 1.0,
+            "learning_rate": 0.09,
+            "iterations": 5000,
+            "random_seed": 42,
+            "verbose": 2,
+            "activation_distance": "euclidean",
+            "neighborhood_function": "gaussian",
+            "topology": "hexagonal"
+        },
+        "autoencoder": {
+            "input_dim": "None",
+            "encoding_dim": 32,
+            "hidden_layers": [
+                128,
+                64
+            ],
+            "learning_rate": 0.0001,
+            "epochs": 100,
+            "batch_size": 512
+        },
+        "dbn": {
+            "n_hidden": [
+                128,
+                64,
+                32
+            ],
+            "learning_rate": [
+                0.01,
+                0.07,
+                0.01
+            ],
+            "momentum": [
+                0,
+                0,
+                0
+            ],
+            "decay": [
+                0.0,
+                0.0,
+                0.0
+            ],
+            "batch_size": [
+                512,
+                512,
+                512
+            ],
+            "num_epochs": [
+                20,
+                20,
+                20
+            ],
+            "num_epochs_fin": 30,
+            "k": [
+                3,
+                3,
+                3
+            ],
+            "device": "cpu",
+            "lr_fin": "1e-7",
+            "batch_size_fin": 512,
+            "n_classes": 40
+        },
+        "HybridModel": {
+            "ae_weight": 0.7,
+            "som_weight": 0.3
+        }
+    }
+}

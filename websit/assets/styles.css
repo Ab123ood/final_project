@@ -1,0 +1,198 @@
+/* Custom scrollbar styles */
+::-webkit-scrollbar {
+  width: 0;  /* vertical scrollbar width */
+  height: 0; /* horizontal scrollbar height */
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: rgba(0, 0, 0, 0.5);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(0, 0, 0, 0.7);
+}
+
+/* Place for any site-wide custom overrides */
+
+/* Design tokens for a security/monitoring system */
+:root {
+  --primary: #57b5e7;
+  --primary-600: #2f9ad2;
+  --success: #22c55e;
+  --success-700: #16a34a;
+  --warning: #f59e0b;
+  --warning-700: #d97706;
+  --danger: #ef4444;
+  --danger-700: #dc2626;
+  --muted: #6b7280;         /* gray-500 */
+  --text: #111827;          /* gray-900 */
+  --surface: #ffffff;
+  --surface-2: #f9fafb;     /* gray-50 */
+  --border: #e5e7eb;        /* gray-200 */
+  --shadow: 0 6px 18px rgba(0,0,0,.06);
+}
+
+/* Cards (لوحات) */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .5rem .9rem;
+  border-radius: 8px;
+  font-weight: 600;
+  transition: transform .06s ease, box-shadow .2s ease, background-color .2s ease, color .2s ease;
+  border: 1px solid transparent;
+}
+.btn:hover { transform: translateY(-1px); box-shadow: 0 8px 20px rgba(0,0,0,.06); }
+.btn:active { transform: translateY(0); box-shadow: none; }
+
+/* Variants */
+.btn-primary { background: var(--primary); color: #fff; }
+.btn-primary:hover { background: var(--primary-600); }
+
+.btn-danger { background: var(--danger); color: #fff; }
+.btn-danger:hover { background: var(--danger-700); }
+
+.btn-warning { background: var(--warning); color: #111827; }
+.btn-warning:hover { background: var(--warning-700); color: #fff; }
+
+.btn-ghost { background: transparent; color: var(--muted); border-color: var(--border); }
+.btn-ghost:hover { background: var(--surface-2); color: var(--text); }
+
+/* Badges (شارات مستوى التهديد) */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  padding: .2rem .5rem;
+  border-radius: 8px;
+  font-size: .75rem;
+  font-weight: 600;
+}
+.badge-critical { background: #fee2e2; color: #b91c1c; }  /* Red-100/700 */
+.badge-high     { background: #ffedd5; color: #c2410c; }  /* Orange-100/700 */
+.badge-medium   { background: #fef9c3; color: #a16207; }  /* Yellow-100/700 */
+.badge-low      { background: #dcfce7; color: #166534; }  /* Green-100/700 */
+
+/* Small status dots (نقاط حالة) */
+.status-dot {
+  width: .5rem; height: .5rem; border-radius: 9999px; display: inline-block;
+}
+.status-critical { background: var(--danger); }
+.status-high     { background: #f97316; }
+.status-medium   { background: var(--warning); }
+.status-low      { background: var(--success); }
+
+/* Tables (جدول التهديدات) */
+.table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 6px; /* صفوف مهوّاة */
+}
+.table thead th {
+  color: var(--text);
+  font-weight: 600;
+  font-size: .9rem;
+  padding: .75rem 1rem;
+  border-bottom: 1px solid var(--border);
+}
+.table tbody tr {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.table tbody tr:hover {
+  background: #f8fafc;
+}
+.table tbody td {
+  padding: 1rem;
+  vertical-align: middle;
+}
+
+/* Chart containers (حاويات الرسوم) */
+.chart-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 1rem;
+  box-shadow: var(--shadow);
+}
+.chart {
+  width: 100%;
+  height: 16rem; /* fallback if no Tailwind class applied */
+}
+
+/* Inputs (حقول الإدخال والفلاتر) */
+.input {
+  width: 100%;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: .55rem .8rem;
+  font-size: .9rem;
+  color: var(--text);
+  outline: none;
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+.input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(87,181,231,.2);
+}
+
+/* Pills for filters (شارات الفلاتر المخصصة) */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  padding: .25rem .6rem;
+  border: 1px solid var(--border);
+  border-radius: 9999px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: .8rem;
+  font-weight: 600;
+}
+.pill.active {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: #eff6ff;
+}
+
+/* Footer status line */
+.footer-kpis {
+  display: flex; align-items: center; gap: 1rem;
+  color: var(--muted); font-size: .9rem;
+}
+
+/* Minor utilities */
+.shadow-soft { box-shadow: var(--shadow); }
+.border-muted { border: 1px solid var(--border); }
+.text-muted { color: var(--muted); }
+
+/* Respect system dark mode (اختياري) */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --text: #e5e7eb;
+    --surface: #0b1220;
+    --surface-2: #0f172a;
+    --border: #1f2937;
+    --shadow: 0 6px 18px rgba(0,0,0,.35);
+  }
+  .badge-critical { background: rgba(239,68,68,.12); color: #fca5a5; }
+  .badge-high     { background: rgba(234,88,12,.12); color: #fdba74; }
+  .badge-medium   { background: rgba(234,179,8,.12); color: #fde68a; }
+  .badge-low      { background: rgba(34,197,94,.12); color: #86efac; }
+}

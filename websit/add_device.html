@@ -1,0 +1,941 @@
+<html lang="en"><head><script>
+    (function(){
+      let proxyEcharts = null;
+    
+      let originInit = null;
+    
+      const DefaultFontOptions = [
+          { key: 'xAxis', stylePath: 'xAxis.axisLabel' },
+          { key: 'yAxis', stylePath: 'yAxis.axisLabel' },
+          { key: 'legend', stylePath: 'legend.textStyle' },
+          { key: 'tooltip', stylePath: 'tooltip.textStyle' },
+          { key: 'title', stylePath: 'title.textStyle' },
+          { key: 'series', stylePath: 'series.n.label', isArray: true },
+      ];
+    
+      function setVal(source, keys, val, setFn) {
+          if (!Array.isArray(keys)) {
+              keys = keys.split('.');
+          }
+          keys = [...keys];
+          const valKey = keys.pop();
+          while (keys.length) {
+              const parentKey = keys.shift();
+              if (typeof source[parentKey] !== 'object' && typeof source[parentKey] !== 'function') {
+                  const childKey = keys[0] === undefined ? valKey : keys[0];
+                  let newVal = {};
+                  if (!isNaN(childKey * 1)) {
+                      newVal = [];
+                  }
+                  if (setFn) {
+                      setFn(source, parentKey, newVal);
+                  } else {
+                      source[parentKey] = newVal;
+                  }
+              }
+              source = source[parentKey];
+          }
+          if (setFn) {
+              setFn(source, valKey, val);
+          } else {
+              source[valKey] = val;
+          }
+      }
+    
+      function setFontFamily(options) {
+          return options;
+      }
+    
+      function setSeriesFamily(options) {
+          if (options.series) {
+              options.series = options.series.map(item => {
+                  item.label = { ...item.label };
+                  return item;
+              });
+          }
+          return options;
+      }
+    
+    
+      function addResizeListener(echartsInstance) {
+          const mountDom = echartsInstance.getDom();
+          const resizeObserver = new ResizeObserver(() => {
+              echartsInstance.resize();
+          });
+          resizeObserver.observe(mountDom);
+          return resizeObserver;
+      }
+    
+      function proxyInit(...arg) {
+          if (!originInit) return null;
+          let instance = null;
+          try {
+            instance = originInit.apply(this, arg);
+          } catch (e) {
+            console.error(e);
+            const div = document.createElement('div');
+            div.style.display = 'none';
+            document.body.appendChild(div);
+            instance = originInit.call(this, div);
+            document.body.removeChild(div);
+          }
+          const originSetOption = instance.setOption;
+          addResizeListener(instance);
+          instance.setOption = async function setOptionProxy(options) {
+              options = options || {};
+              options.animation = false;
+              try {
+                return originSetOption.call(this, options);
+              } catch (e) {
+                console.error(e);
+                return originSetOption.call(this, {});
+              }
+          };
+          return instance;
+      }
+    
+      Object.defineProperty(globalThis, 'echarts', {
+          get() {
+              return proxyEcharts;
+          },
+          set(value) {
+              originInit = value.init;
+              defineInit(value);
+              proxyEcharts = value;
+          },
+          configurable: true,
+      });
+    
+      function defineInit(value) {
+          Object.defineProperty(value, 'init', {
+              get() {
+                  return proxyInit;
+              },
+              set(v) {
+                  originInit = v;
+              },
+              enumerable: true,
+          });
+      }
+    })()
+    </script><script>console.warn = () => {};console.log = () => {};</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add New Device - IoT Security Monitor</title>
+    <script src="https://cdn.tailwindcss.com/3.4.16"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Pacifico&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.6.0/remixicon.min.css">
+    <script>
+    tailwind.config = {
+    theme: {
+    extend: {
+    colors: {
+    primary: '#3b82f6',
+    secondary: '#10b981'
+    },
+    borderRadius: {
+    'none': '0px',
+    'sm': '4px',
+    DEFAULT: '8px',
+    'md': '12px',
+    'lg': '16px',
+    'xl': '20px',
+    '2xl': '24px',
+    '3xl': '32px',
+    'full': '9999px',
+    'button': '8px'
+    }
+    }
+    }
+    }
+    </script>
+    <style>
+    :where([class^="ri-"])::before {
+    content: "\f3c2";
+    }
+    </style>
+    <script>
+        // window.setInterval = () => {};
+        // window.clearInterval = () => {};
+        // window.setTimeout = () => {};
+        // window.clearTimeout = () => {};
+      </script><style>
+        /* 自定义滚动条样式 */
+        /* WebKit 浏览器 (Chrome, Safari, Edge) */
+        ::-webkit-scrollbar {
+            width: 0; /* 滚动条宽度 */
+            height: 0; /* 水平滚动条高度 */
+        }
+    
+        ::-webkit-scrollbar-track {
+            background: transparent; /* 轨道透明，使内容可见 */
+        }
+    
+        ::-webkit-scrollbar-thumb {
+            background-color: rgba(0, 0, 0, 0.5); /* 滚动条滑块颜色 */
+            border-radius: 4px; /* 滑块圆角 */
+        }
+    
+        ::-webkit-scrollbar-thumb:hover {
+            background-color: rgba(0, 0, 0, 0.7); /* 悬停时颜色 */
+        }
+      </style><script>
+      window.addEventListener('load', () => {
+        if (typeof AOS !== 'undefined' && AOS) {
+          AOS.refresh?.();
+        }
+      });
+    </script><script>(function () {
+      // 内存存储
+      const memoryStorage = {
+        local: new Map(),
+        session: new Map()
+      };
+    
+      // 保存原始方法
+      // const originalLocalStorage = {
+      //   setItem: localStorage.setItem.bind(localStorage),
+      //   getItem: localStorage.getItem.bind(localStorage),
+      //   removeItem: localStorage.removeItem.bind(localStorage),
+      //   clear: localStorage.clear.bind(localStorage),
+      //   key: localStorage.key.bind(localStorage)
+      // };
+    
+      // const originalSessionStorage = {
+      //   setItem: sessionStorage.setItem.bind(sessionStorage),
+      //   getItem: sessionStorage.getItem.bind(sessionStorage),
+      //   removeItem: sessionStorage.removeItem.bind(sessionStorage),
+      //   clear: sessionStorage.clear.bind(sessionStorage),
+      //   key: sessionStorage.key.bind(sessionStorage)
+      // };
+    
+      // 只重写方法，不动属性
+      localStorage.setItem = function (key, value) {
+        memoryStorage.local.set(key, value);
+      };
+    
+      localStorage.getItem = function (key) {
+        return memoryStorage.local.get(key) ?? null;
+      };
+    
+      localStorage.removeItem = function (key) {
+        memoryStorage.local.delete(key);
+      };
+    
+      localStorage.clear = function () {
+        memoryStorage.local.clear();
+      };
+    
+      localStorage.key = function (n) {
+        return Array.from(memoryStorage.local.keys())[n] ?? null;
+      };
+    
+      // sessionStorage 同样的处理
+      sessionStorage.setItem = function (key, value) {
+        memoryStorage.session.set(key, value);
+      };
+    
+      sessionStorage.getItem = function (key) {
+        return memoryStorage.session.get(key) ?? null;
+      };
+    
+      sessionStorage.removeItem = function (key) {
+        memoryStorage.session.delete(key);
+      };
+    
+      sessionStorage.clear = function () {
+        memoryStorage.session.clear();
+      };
+    
+      sessionStorage.key = function (n) {
+        return Array.from(memoryStorage.session.keys())[n] ?? null;
+      };
+    })();
+    </script><style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.16 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0, 0, 0, 0);white-space:nowrap;border-width:0}.absolute{position:absolute}.relative{position:relative}.-right-1{right:-0.25rem}.-top-1{top:-0.25rem}.left-1\/2{left:50%}.right-1{right:0.25rem}.right-3{right:0.75rem}.top-1{top:0.25rem}.top-1\/2{top:50%}.mx-auto{margin-left:auto;margin-right:auto}.mb-2{margin-bottom:0.5rem}.mb-3{margin-bottom:0.75rem}.mb-4{margin-bottom:1rem}.mb-8{margin-bottom:2rem}.ml-2{margin-left:0.5rem}.ml-auto{margin-left:auto}.mt-2{margin-top:0.5rem}.mt-8{margin-top:2rem}.block{display:block}.flex{display:flex}.grid{display:grid}.hidden{display:none}.h-0\.5{height:0.125rem}.h-10{height:2.5rem}.h-16{height:4rem}.h-2{height:0.5rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-6{height:1.5rem}.h-8{height:2rem}.min-h-screen{min-height:100vh}.w-10{width:2.5rem}.w-12{width:3rem}.w-16{width:4rem}.w-2{width:0.5rem}.w-4{width:1rem}.w-5{width:1.25rem}.w-8{width:2rem}.w-full{width:100%}.max-w-2xl{max-width:42rem}.max-w-4xl{max-width:56rem}.flex-1{flex:1 1 0%}.-translate-x-1\/2{--tw-translate-x:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.-translate-y-1\/2{--tw-translate-y:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.transform{transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-pointer{cursor:pointer}.appearance-none{-webkit-appearance:none;appearance:none}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-4{gap:1rem}.gap-6{gap:1.5rem}.space-x-2 > :not([hidden]) ~ :not([hidden]){--tw-space-x-reverse:0;margin-right:calc(0.5rem * var(--tw-space-x-reverse));margin-left:calc(0.5rem * calc(1 - var(--tw-space-x-reverse)))}.space-x-3 > :not([hidden]) ~ :not([hidden]){--tw-space-x-reverse:0;margin-right:calc(0.75rem * var(--tw-space-x-reverse));margin-left:calc(0.75rem * calc(1 - var(--tw-space-x-reverse)))}.space-x-4 > :not([hidden]) ~ :not([hidden]){--tw-space-x-reverse:0;margin-right:calc(1rem * var(--tw-space-x-reverse));margin-left:calc(1rem * calc(1 - var(--tw-space-x-reverse)))}.space-x-8 > :not([hidden]) ~ :not([hidden]){--tw-space-x-reverse:0;margin-right:calc(2rem * var(--tw-space-x-reverse));margin-left:calc(2rem * calc(1 - var(--tw-space-x-reverse)))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.space-y-6 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.5rem * var(--tw-space-y-reverse))}.space-y-8 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(2rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(2rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.whitespace-nowrap{white-space:nowrap}.\!rounded-button{border-radius:8px !important}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:16px}.border{border-width:1px}.border-2{border-width:2px}.border-b{border-bottom-width:1px}.border-b-2{border-bottom-width:2px}.border-t{border-top-width:1px}.border-gray-200{--tw-border-opacity:1;border-color:rgb(229 231 235 / var(--tw-border-opacity, 1))}.border-gray-300{--tw-border-opacity:1;border-color:rgb(209 213 219 / var(--tw-border-opacity, 1))}.border-primary{--tw-border-opacity:1;border-color:rgb(59 130 246 / var(--tw-border-opacity, 1))}.bg-gray-50{--tw-bg-opacity:1;background-color:rgb(249 250 251 / var(--tw-bg-opacity, 1))}.bg-blue-100{--tw-bg-opacity:1;background-color:rgb(219 234 254 / var(--tw-bg-opacity, 1))}.bg-gray-100{--tw-bg-opacity:1;background-color:rgb(243 244 246 / var(--tw-bg-opacity, 1))}.bg-gray-300{--tw-bg-opacity:1;background-color:rgb(209 213 219 / var(--tw-bg-opacity, 1))}.bg-gray-600{--tw-bg-opacity:1;background-color:rgb(75 85 99 / var(--tw-bg-opacity, 1))}.bg-gray-900{--tw-bg-opacity:1;background-color:rgb(17 24 39 / var(--tw-bg-opacity, 1))}.bg-green-100{--tw-bg-opacity:1;background-color:rgb(220 252 231 / var(--tw-bg-opacity, 1))}.bg-orange-100{--tw-bg-opacity:1;background-color:rgb(255 237 213 / var(--tw-bg-opacity, 1))}.bg-primary{--tw-bg-opacity:1;background-color:rgb(59 130 246 / var(--tw-bg-opacity, 1))}.bg-purple-100{--tw-bg-opacity:1;background-color:rgb(243 232 255 / var(--tw-bg-opacity, 1))}.bg-red-100{--tw-bg-opacity:1;background-color:rgb(254 226 226 / var(--tw-bg-opacity, 1))}.bg-red-500{--tw-bg-opacity:1;background-color:rgb(239 68 68 / var(--tw-bg-opacity, 1))}.bg-secondary{--tw-bg-opacity:1;background-color:rgb(16 185 129 / var(--tw-bg-opacity, 1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-yellow-100{--tw-bg-opacity:1;background-color:rgb(254 249 195 / var(--tw-bg-opacity, 1))}.bg-blue-50{--tw-bg-opacity:1;background-color:rgb(239 246 255 / var(--tw-bg-opacity, 1))}.p-4{padding:1rem}.p-6{padding:1.5rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-4{padding-left:1rem;padding-right:1rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-4{padding-top:1rem;padding-bottom:1rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.pb-1{padding-bottom:0.25rem}.pr-8{padding-right:2rem}.pt-6{padding-top:1.5rem}.text-center{text-align:center}.font-sans{font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"}.text-2xl{font-size:1.5rem;line-height:2rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.font-medium{font-weight:500}.font-semibold{font-weight:600}.text-blue-600{--tw-text-opacity:1;color:rgb(37 99 235 / var(--tw-text-opacity, 1))}.text-gray-300{--tw-text-opacity:1;color:rgb(209 213 219 / var(--tw-text-opacity, 1))}.text-gray-400{--tw-text-opacity:1;color:rgb(156 163 175 / var(--tw-text-opacity, 1))}.text-gray-500{--tw-text-opacity:1;color:rgb(107 114 128 / var(--tw-text-opacity, 1))}.text-gray-600{--tw-text-opacity:1;color:rgb(75 85 99 / var(--tw-text-opacity, 1))}.text-gray-700{--tw-text-opacity:1;color:rgb(55 65 81 / var(--tw-text-opacity, 1))}.text-gray-800{--tw-text-opacity:1;color:rgb(31 41 55 / var(--tw-text-opacity, 1))}.text-green-600{--tw-text-opacity:1;color:rgb(22 163 74 / var(--tw-text-opacity, 1))}.text-orange-600{--tw-text-opacity:1;color:rgb(234 88 12 / var(--tw-text-opacity, 1))}.text-primary{--tw-text-opacity:1;color:rgb(59 130 246 / var(--tw-text-opacity, 1))}.text-purple-600{--tw-text-opacity:1;color:rgb(147 51 234 / var(--tw-text-opacity, 1))}.text-red-600{--tw-text-opacity:1;color:rgb(220 38 38 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-yellow-600{--tw-text-opacity:1;color:rgb(202 138 4 / var(--tw-text-opacity, 1))}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-transform{transition-property:transform;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.hover\:border-primary:hover{--tw-border-opacity:1;border-color:rgb(59 130 246 / var(--tw-border-opacity, 1))}.hover\:bg-blue-600:hover{--tw-bg-opacity:1;background-color:rgb(37 99 235 / var(--tw-bg-opacity, 1))}.hover\:bg-gray-200:hover{--tw-bg-opacity:1;background-color:rgb(229 231 235 / var(--tw-bg-opacity, 1))}.hover\:bg-green-600:hover{--tw-bg-opacity:1;background-color:rgb(22 163 74 / var(--tw-bg-opacity, 1))}.hover\:text-gray-800:hover{--tw-text-opacity:1;color:rgb(31 41 55 / var(--tw-text-opacity, 1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.hover\:shadow-md:hover{--tw-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.focus\:border-primary:focus{--tw-border-opacity:1;border-color:rgb(59 130 246 / var(--tw-border-opacity, 1))}.focus\:ring-2:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.focus\:ring-primary:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(59 130 246 / var(--tw-ring-opacity, 1))}</style></head>
+    <body class="bg-gray-50 font-sans">
+    <header class="bg-gray-900 text-white shadow-lg">
+    <div class="px-6 py-4 flex items-center justify-between">
+    <div class="flex items-center space-x-3">
+    <div class="w-8 h-8 flex items-center justify-center">
+    <i class="ri-shield-check-line text-2xl text-primary"></i>
+    </div>
+    <h1 class="text-xl font-bold">IoT Security Monitor</h1>
+    </div>
+    <nav class="flex items-center space-x-8">
+    <a href="#" class="text-gray-300 hover:text-white px-2">Dashboard</a>
+    <a href="#" class="text-gray-300 hover:text-white px-2">Threats</a>
+    <a href="https://readdy.ai/home/35fe03fa-ed78-4727-99e2-7d37b31224b2/968f826e-cbca-4036-89cf-05d7bb41be25" data-readdy="true" class="text-primary border-b-2 border-primary pb-1 px-2">Devices</a>
+    <a href="#" class="text-gray-300 hover:text-white px-2">Analytics</a>
+    </nav>
+    <div class="flex items-center space-x-4">
+    <div class="relative">
+    <div class="w-8 h-8 flex items-center justify-center">
+    <i class="ri-notification-3-line text-xl"></i>
+    </div>
+    <span class="absolute -top-1 -right-1 bg-red-500 text-xs rounded-full w-5 h-5 flex items-center justify-center">3</span>
+    </div>
+    <div class="w-8 h-8 bg-gray-600 rounded-full flex items-center justify-center">
+    <i class="ri-user-line text-lg"></i>
+    </div>
+    </div>
+    </div>
+    </header>
+    
+    <main class="min-h-screen bg-gray-50 py-6">
+    <div class="max-w-4xl mx-auto px-6">
+    <div class="bg-white rounded-lg shadow-md overflow-hidden">
+    <div class="px-6 py-4 border-b border-gray-200 flex items-center justify-between">
+    <div class="flex items-center space-x-4">
+    <a href="https://readdy.ai/home/35fe03fa-ed78-4727-99e2-7d37b31224b2/968f826e-cbca-4036-89cf-05d7bb41be25" data-readdy="true" class="w-10 h-10 bg-gray-100 rounded-lg flex items-center justify-center hover:bg-gray-200 !rounded-button">
+    <i class="ri-arrow-left-line text-gray-600"></i>
+    </a>
+    <div>
+    <h1 class="text-2xl font-bold text-gray-800">Add New Device</h1>
+    <p class="text-gray-600 text-sm">Configure and register a new IoT device to your security system</p>
+    </div>
+    </div>
+    <button id="cancelBtn" class="px-4 py-2 text-gray-600 hover:text-gray-800 !rounded-button whitespace-nowrap">Cancel</button>
+    </div>
+    
+    <div class="px-6 py-4 bg-gray-50 border-b border-gray-200">
+    <div class="flex items-center justify-between">
+    <div class="flex items-center space-x-8">
+    <div class="flex items-center space-x-2">
+    <div id="step1-indicator" class="w-8 h-8 bg-secondary text-white rounded-full flex items-center justify-center text-sm font-medium"><i class="ri-check-line"></i></div>
+    <span class="text-sm font-medium text-primary">Device Type</span>
+    </div>
+    <div class="w-16 h-0.5 bg-gray-300"></div>
+    <div class="flex items-center space-x-2">
+    <div id="step2-indicator" class="w-8 h-8 bg-secondary text-white rounded-full flex items-center justify-center text-sm font-medium"><i class="ri-check-line"></i></div>
+    <span class="text-sm text-gray-500">Basic Info</span>
+    </div>
+    <div class="w-16 h-0.5 bg-gray-300"></div>
+    <div class="flex items-center space-x-2">
+    <div id="step3-indicator" class="w-8 h-8 bg-secondary text-white rounded-full flex items-center justify-center text-sm font-medium"><i class="ri-check-line"></i></div>
+    <span class="text-sm text-gray-500">Network</span>
+    </div>
+    <div class="w-16 h-0.5 bg-gray-300"></div>
+    <div class="flex items-center space-x-2">
+    <div id="step4-indicator" class="w-8 h-8 bg-primary text-white rounded-full flex items-center justify-center text-sm font-medium">4</div>
+    <span class="text-sm text-gray-500">Security</span>
+    </div>
+    </div>
+    </div>
+    </div>
+    
+    <div class="p-6">
+    <div id="step1" class="step-content hidden">
+    <div class="text-center mb-8">
+    <h2 class="text-xl font-semibold text-gray-800 mb-2">Select Device Type</h2>
+    <p class="text-gray-600">Choose the type of device you want to add to your security system</p>
+    </div>
+    <div class="grid grid-cols-3 gap-6 max-w-4xl mx-auto">
+    <div class="device-type-card bg-white border-2 border-gray-200 rounded-lg p-6 cursor-pointer hover:border-primary hover:shadow-md transition-all" data-type="camera">
+    <div class="text-center">
+    <div class="w-16 h-16 bg-blue-100 rounded-lg flex items-center justify-center mx-auto mb-4">
+    <i class="ri-camera-line text-blue-600 text-2xl"></i>
+    </div>
+    <h3 class="text-lg font-semibold text-gray-800 mb-2">Security Camera</h3>
+    <p class="text-sm text-gray-600">Monitor areas with HD video recording and motion detection</p>
+    </div>
+    </div>
+    <div class="device-type-card bg-white border-2 border-gray-200 rounded-lg p-6 cursor-pointer hover:border-primary hover:shadow-md transition-all" data-type="sensor">
+    <div class="text-center">
+    <div class="w-16 h-16 bg-orange-100 rounded-lg flex items-center justify-center mx-auto mb-4">
+    <i class="ri-sensor-line text-orange-600 text-2xl"></i>
+    </div>
+    <h3 class="text-lg font-semibold text-gray-800 mb-2">Motion Sensor</h3>
+    <p class="text-sm text-gray-600">Detect movement and unauthorized access in protected areas</p>
+    </div>
+    </div>
+    <div class="device-type-card bg-white border-2 border-gray-200 rounded-lg p-6 cursor-pointer hover:border-primary hover:shadow-md transition-all" data-type="light">
+    <div class="text-center">
+    <div class="w-16 h-16 bg-yellow-100 rounded-lg flex items-center justify-center mx-auto mb-4">
+    <i class="ri-lightbulb-line text-yellow-600 text-2xl"></i>
+    </div>
+    <h3 class="text-lg font-semibold text-gray-800 mb-2">Smart Light</h3>
+    <p class="text-sm text-gray-600">Automated lighting control with security integration</p>
+    </div>
+    </div>
+    <div class="device-type-card bg-white border-2 border-gray-200 rounded-lg p-6 cursor-pointer hover:border-primary hover:shadow-md transition-all" data-type="lock">
+    <div class="text-center">
+    <div class="w-16 h-16 bg-red-100 rounded-lg flex items-center justify-center mx-auto mb-4">
+    <i class="ri-door-lock-line text-red-600 text-2xl"></i>
+    </div>
+    <h3 class="text-lg font-semibold text-gray-800 mb-2">Smart Lock</h3>
+    <p class="text-sm text-gray-600">Electronic door locks with remote access control</p>
+    </div>
+    </div>
+    <div class="device-type-card bg-white border-2 border-gray-200 rounded-lg p-6 cursor-pointer hover:border-primary hover:shadow-md transition-all" data-type="thermostat">
+    <div class="text-center">
+    <div class="w-16 h-16 bg-green-100 rounded-lg flex items-center justify-center mx-auto mb-4">
+    <i class="ri-temp-hot-line text-green-600 text-2xl"></i>
+    </div>
+    <h3 class="text-lg font-semibold text-gray-800 mb-2">Smart Thermostat</h3>
+    <p class="text-sm text-gray-600">Climate control with energy monitoring capabilities</p>
+    </div>
+    </div>
+    <div class="device-type-card bg-white border-2 border-gray-200 rounded-lg p-6 cursor-pointer hover:border-primary hover:shadow-md transition-all" data-type="other">
+    <div class="text-center">
+    <div class="w-16 h-16 bg-purple-100 rounded-lg flex items-center justify-center mx-auto mb-4">
+    <i class="ri-more-line text-purple-600 text-2xl"></i>
+    </div>
+    <h3 class="text-lg font-semibold text-gray-800 mb-2">Other Device</h3>
+    <p class="text-sm text-gray-600">Custom IoT devices and specialized security equipment</p>
+    </div>
+    </div>
+    </div>
+    </div>
+    
+    <div id="step2" class="step-content hidden">
+    <div class="text-center mb-8">
+    <h2 class="text-xl font-semibold text-gray-800 mb-2">Device Information</h2>
+    <p class="text-gray-600">Enter basic information about your device</p>
+    </div>
+    <div class="max-w-2xl mx-auto space-y-6">
+    <div>
+    <label class="block text-sm font-medium text-gray-700 mb-2">Device Name</label>
+    <input type="text" id="deviceName" class="w-full px-4 py-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-primary focus:border-primary" placeholder="Enter a descriptive name for your device">
+    </div>
+    <div>
+    <label class="block text-sm font-medium text-gray-700 mb-2">Device ID</label>
+    <div class="flex space-x-3">
+    <input type="text" id="deviceId" class="flex-1 px-4 py-3 border border-gray-300 rounded-lg text-sm bg-gray-50" value="DEV-2024-001" readonly="">
+    <button id="generateId" class="px-4 py-3 bg-gray-100 text-gray-700 rounded-lg text-sm hover:bg-gray-200 !rounded-button whitespace-nowrap">Generate New</button>
+    </div>
+    </div>
+    <div>
+    <label class="block text-sm font-medium text-gray-700 mb-2">Location</label>
+    <div class="relative">
+    <select id="deviceLocation" class="w-full px-4 py-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-primary focus:border-primary appearance-none pr-8">
+    <option value="">Select location</option>
+    <option value="living-room">Living Room</option>
+    <option value="bedroom">Bedroom</option>
+    <option value="kitchen">Kitchen</option>
+    <option value="bathroom">Bathroom</option>
+    <option value="hallway">Hallway</option>
+    <option value="garage">Garage</option>
+    <option value="backyard">Backyard</option>
+    <option value="front-door">Front Door</option>
+    <option value="other">Other</option>
+    </select>
+    <div class="absolute right-3 top-1/2 transform -translate-y-1/2 w-4 h-4 flex items-center justify-center">
+    <i class="ri-arrow-down-s-line text-gray-400"></i>
+    </div>
+    </div>
+    </div>
+    <div>
+    <label class="block text-sm font-medium text-gray-700 mb-2">Description (Optional)</label>
+    <textarea id="deviceDescription" rows="3" class="w-full px-4 py-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-primary focus:border-primary" placeholder="Add any additional notes about this device"></textarea>
+    </div>
+    </div>
+    </div>
+    
+    <div id="step3" class="step-content hidden">
+    <div class="text-center mb-8">
+    <h2 class="text-xl font-semibold text-gray-800 mb-2">Network Configuration</h2>
+    <p class="text-gray-600">Configure how your device connects to the network</p>
+    </div>
+    <div class="max-w-2xl mx-auto space-y-6">
+    <div>
+    <label class="block text-sm font-medium text-gray-700 mb-3">Connection Type</label>
+    <div class="grid grid-cols-2 gap-4">
+    <div class="connection-type bg-white border-2 rounded-lg p-4 cursor-pointer hover:border-primary transition-all border-gray-200" data-type="wifi">
+    <div class="flex items-center space-x-3">
+    <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
+    <i class="ri-wifi-line text-blue-600"></i>
+    </div>
+    <div>
+    <div class="font-medium text-gray-800">WiFi</div>
+    <div class="text-sm text-gray-600">Wireless connection</div>
+    </div>
+    </div>
+    </div>
+    <div class="connection-type bg-white border-2 rounded-lg p-4 cursor-pointer hover:border-primary transition-all border-primary bg-blue-50" data-type="ethernet">
+    <div class="flex items-center space-x-3">
+    <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
+    <i class="ri-router-line text-green-600"></i>
+    </div>
+    <div>
+    <div class="font-medium text-gray-800">Ethernet</div>
+    <div class="text-sm text-gray-600">Wired connection</div>
+    </div>
+    </div>
+    </div>
+    <div class="connection-type bg-white border-2 rounded-lg p-4 cursor-pointer hover:border-primary transition-all border-gray-200" data-type="bluetooth">
+    <div class="flex items-center space-x-3">
+    <div class="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center">
+    <i class="ri-bluetooth-line text-purple-600"></i>
+    </div>
+    <div>
+    <div class="font-medium text-gray-800">Bluetooth</div>
+    <div class="text-sm text-gray-600">Short-range wireless</div>
+    </div>
+    </div>
+    </div>
+    <div class="connection-type bg-white border-2 rounded-lg p-4 cursor-pointer hover:border-primary transition-all border-gray-200" data-type="zigbee">
+    <div class="flex items-center space-x-3">
+    <div class="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center">
+    <i class="ri-signal-tower-line text-orange-600"></i>
+    </div>
+    <div>
+    <div class="font-medium text-gray-800">Zigbee</div>
+    <div class="text-sm text-gray-600">Mesh network</div>
+    </div>
+    </div>
+    </div>
+    </div>
+    </div>
+    
+    <div id="wifi-config" class="network-config space-y-4 hidden">
+    <div>
+    <label class="block text-sm font-medium text-gray-700 mb-2">WiFi Network (SSID)</label>
+    <input type="text" class="w-full px-4 py-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-primary focus:border-primary" placeholder="Enter WiFi network name">
+    </div>
+    <div>
+    <label class="block text-sm font-medium text-gray-700 mb-2">Password</label>
+    <input type="password" class="w-full px-4 py-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-primary focus:border-primary" placeholder="Enter WiFi password">
+    </div>
+    <div>
+    <label class="block text-sm font-medium text-gray-700 mb-2">Security Type</label>
+    <div class="relative">
+    <select class="w-full px-4 py-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-primary focus:border-primary appearance-none pr-8">
+    <option>WPA2-PSK</option>
+    <option>WPA3-PSK</option>
+    <option>WEP</option>
+    <option>Open</option>
+    </select>
+    <div class="absolute right-3 top-1/2 transform -translate-y-1/2 w-4 h-4 flex items-center justify-center">
+    <i class="ri-arrow-down-s-line text-gray-400"></i>
+    </div>
+    </div>
+    </div>
+    </div>
+    
+    <div id="ethernet-config" class="network-config space-y-4">
+    <div>
+    <label class="block text-sm font-medium text-gray-700 mb-2">IP Configuration</label>
+    <div class="flex space-x-4">
+    <label class="flex items-center">
+    <input type="radio" name="ip-config" value="dhcp" class="sr-only" checked="">
+    <div class="w-4 h-4 border-2 border-gray-300 rounded-full relative cursor-pointer">
+    <div class="w-2 h-2 bg-primary rounded-full absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2"></div>
+    </div>
+    <span class="ml-2 text-sm text-gray-700">Automatic (DHCP)</span>
+    </label>
+    <label class="flex items-center">
+    <input type="radio" name="ip-config" value="static" class="sr-only">
+    <div class="w-4 h-4 border-2 border-gray-300 rounded-full relative cursor-pointer">
+    <div class="w-2 h-2 bg-primary rounded-full absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 hidden"></div>
+    </div>
+    <span class="ml-2 text-sm text-gray-700">Static IP</span>
+    </label>
+    </div>
+    </div>
+    </div>
+    
+    <div id="bluetooth-config" class="network-config space-y-4 hidden">
+    <div>
+    <label class="block text-sm font-medium text-gray-700 mb-2">Pairing Code</label>
+    <input type="text" class="w-full px-4 py-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-primary focus:border-primary" placeholder="Enter 6-digit pairing code">
+    </div>
+    </div>
+    
+    <div id="zigbee-config" class="network-config space-y-4 hidden">
+    <div>
+    <label class="block text-sm font-medium text-gray-700 mb-2">Channel</label>
+    <div class="relative">
+    <select class="w-full px-4 py-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-primary focus:border-primary appearance-none pr-8">
+    <option>Channel 11</option>
+    <option>Channel 15</option>
+    <option>Channel 20</option>
+    <option>Channel 25</option>
+    </select>
+    <div class="absolute right-3 top-1/2 transform -translate-y-1/2 w-4 h-4 flex items-center justify-center">
+    <i class="ri-arrow-down-s-line text-gray-400"></i>
+    </div>
+    </div>
+    </div>
+    <div>
+    <label class="block text-sm font-medium text-gray-700 mb-2">PAN ID</label>
+    <input type="text" class="w-full px-4 py-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-primary focus:border-primary" placeholder="Enter PAN ID">
+    </div>
+    </div>
+    </div>
+    </div>
+    
+    <div id="step4" class="step-content">
+    <div class="text-center mb-8">
+    <h2 class="text-xl font-semibold text-gray-800 mb-2">Security &amp; Confirmation</h2>
+    <p class="text-gray-600">Configure security settings and review your device configuration</p>
+    </div>
+    <div class="max-w-2xl mx-auto space-y-8">
+    <div class="bg-gray-50 rounded-lg p-6">
+    <h3 class="text-lg font-semibold text-gray-800 mb-4">Security Settings</h3>
+    <div class="space-y-4">
+    <div class="flex items-center justify-between">
+    <div>
+    <div class="font-medium text-gray-800">Encryption</div>
+    <div class="text-sm text-gray-600">Enable end-to-end encryption for data transmission</div>
+    </div>
+    <div class="relative">
+    <input type="checkbox" id="encryption" class="sr-only" checked="">
+    <div class="w-12 h-6 bg-primary rounded-full relative cursor-pointer">
+    <div class="absolute right-1 top-1 w-4 h-4 bg-white rounded-full transition-transform"></div>
+    </div>
+    </div>
+    </div>
+    <div class="flex items-center justify-between">
+    <div>
+    <div class="font-medium text-gray-800">Auto Updates</div>
+    <div class="text-sm text-gray-600">Automatically install security updates</div>
+    </div>
+    <div class="relative">
+    <input type="checkbox" id="auto-updates" class="sr-only" checked="">
+    <div class="w-12 h-6 bg-primary rounded-full relative cursor-pointer">
+    <div class="absolute right-1 top-1 w-4 h-4 bg-white rounded-full transition-transform"></div>
+    </div>
+    </div>
+    </div>
+    <div>
+    <label class="block text-sm font-medium text-gray-700 mb-2">Access Level</label>
+    <div class="relative">
+    <select class="w-full px-4 py-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-primary focus:border-primary appearance-none pr-8">
+    <option>Administrator</option>
+    <option>User</option>
+    <option>Guest</option>
+    <option>Read-only</option>
+    </select>
+    <div class="absolute right-3 top-1/2 transform -translate-y-1/2 w-4 h-4 flex items-center justify-center">
+    <i class="ri-arrow-down-s-line text-gray-400"></i>
+    </div>
+    </div>
+    </div>
+    </div>
+    </div>
+    
+    <div class="bg-white border border-gray-200 rounded-lg p-6">
+    <h3 class="text-lg font-semibold text-gray-800 mb-4">Device Summary</h3>
+    <div class="space-y-3">
+    <div class="flex justify-between">
+    <span class="text-gray-600">Device Type:</span>
+    <span id="summary-type" class="font-medium text-gray-800">Security Camera</span>
+    </div>
+    <div class="flex justify-between">
+    <span class="text-gray-600">Device Name:</span>
+    <span id="summary-name" class="font-medium text-gray-800">-</span>
+    </div>
+    <div class="flex justify-between">
+    <span class="text-gray-600">Device ID:</span>
+    <span id="summary-id" class="font-medium text-gray-800">DEV-2024-001</span>
+    </div>
+    <div class="flex justify-between">
+    <span class="text-gray-600">Location:</span>
+    <span id="summary-location" class="font-medium text-gray-800">-</span>
+    </div>
+    <div class="flex justify-between">
+    <span class="text-gray-600">Connection:</span>
+    <span id="summary-connection" class="font-medium text-gray-800">Ethernet</span>
+    </div>
+    </div>
+    </div>
+    
+    <div class="text-center">
+    <button id="testConnection" class="px-6 py-3 bg-secondary text-white rounded-lg font-medium hover:bg-green-600 !rounded-button whitespace-nowrap">
+    <div class="flex items-center space-x-2">
+    <div class="w-4 h-4 flex items-center justify-center">
+    <i class="ri-wifi-line"></i>
+    </div>
+    <span>Test Connection</span>
+    </div>
+    </button>
+    <p class="text-sm text-gray-600 mt-2">Test the device connection before finalizing setup</p>
+    </div>
+    </div>
+    </div>
+    </div>
+    
+    <div class="flex items-center justify-between mt-8 pt-6 border-t border-gray-200">
+    <button id="backBtn" class="px-6 py-3 bg-gray-100 text-gray-700 rounded-lg font-medium hover:bg-gray-200 !rounded-button whitespace-nowrap">
+    <div class="flex items-center space-x-2">
+    <div class="w-4 h-4 flex items-center justify-center">
+    <i class="ri-arrow-left-line"></i>
+    </div>
+    <span>Back</span>
+    </div>
+    </button>
+    <div class="flex items-center space-x-3 ml-auto">
+    <button id="saveDraft" class="px-4 py-3 text-gray-600 hover:text-gray-800 !rounded-button whitespace-nowrap">Save as Draft</button>
+    <button id="nextBtn" class="px-6 py-3 bg-primary text-white rounded-lg font-medium hover:bg-blue-600 !rounded-button whitespace-nowrap">
+    <div class="flex items-center space-x-2">
+    <span>Add Device</span>
+    <div class="w-4 h-4 flex items-center justify-center">
+    <i class="ri-arrow-right-line"></i>
+    </div>
+    </div>
+    </button>
+    </div>
+    </div>
+    </div>
+    </div>
+    </main>
+    
+    <script id="wizardNavigation">
+    document.addEventListener('DOMContentLoaded', function() {
+    let currentStep = 1;
+    const totalSteps = 4;
+    const nextBtn = document.getElementById('nextBtn');
+    const backBtn = document.getElementById('backBtn');
+    const cancelBtn = document.getElementById('cancelBtn');
+    
+    function updateStepIndicators() {
+    for (let i = 1; i <= totalSteps; i++) {
+    const indicator = document.getElementById(`step${i}-indicator`);
+    const stepContent = document.getElementById(`step${i}`);
+    
+    if (i < currentStep) {
+    indicator.className = 'w-8 h-8 bg-secondary text-white rounded-full flex items-center justify-center text-sm font-medium';
+    indicator.innerHTML = '<i class="ri-check-line"></i>';
+    } else if (i === currentStep) {
+    indicator.className = 'w-8 h-8 bg-primary text-white rounded-full flex items-center justify-center text-sm font-medium';
+    indicator.textContent = i;
+    } else {
+    indicator.className = 'w-8 h-8 bg-gray-300 text-gray-500 rounded-full flex items-center justify-center text-sm font-medium';
+    indicator.textContent = i;
+    }
+    
+    if (i === currentStep) {
+    stepContent.classList.remove('hidden');
+    } else {
+    stepContent.classList.add('hidden');
+    }
+    }
+    
+    backBtn.classList.toggle('hidden', currentStep === 1);
+    nextBtn.querySelector('span').textContent = currentStep === totalSteps ? 'Add Device' : 'Next';
+    }
+    
+    nextBtn.addEventListener('click', function() {
+    if (currentStep < totalSteps) {
+    currentStep++;
+    updateStepIndicators();
+    } else {
+    window.open("https://readdy.ai/home/35fe03fa-ed78-4727-99e2-7d37b31224b2/968f826e-cbca-4036-89cf-05d7bb41be25", "_blank", "noopener,noreferrer");
+    }
+    });
+    
+    backBtn.addEventListener('click', function() {
+    if (currentStep > 1) {
+    currentStep--;
+    updateStepIndicators();
+    }
+    });
+    
+    cancelBtn.addEventListener('click', function() {
+    window.open("https://readdy.ai/home/35fe03fa-ed78-4727-99e2-7d37b31224b2/968f826e-cbca-4036-89cf-05d7bb41be25", "_blank", "noopener,noreferrer");
+    });
+    
+    updateStepIndicators();
+    });
+    </script>
+    
+    <script id="deviceTypeSelection">
+    document.addEventListener('DOMContentLoaded', function() {
+    const deviceCards = document.querySelectorAll('.device-type-card');
+    let selectedType = null;
+    
+    deviceCards.forEach(card => {
+    card.addEventListener('click', function() {
+    deviceCards.forEach(c => {
+    c.classList.remove('border-primary', 'bg-blue-50');
+    c.classList.add('border-gray-200');
+    });
+    
+    this.classList.remove('border-gray-200');
+    this.classList.add('border-primary', 'bg-blue-50');
+    selectedType = this.dataset.type;
+    
+    document.getElementById('summary-type').textContent = this.querySelector('h3').textContent;
+    });
+    });
+    });
+    </script>
+    
+    <script id="formHandling">
+    document.addEventListener('DOMContentLoaded', function() {
+    const deviceNameInput = document.getElementById('deviceName');
+    const deviceIdInput = document.getElementById('deviceId');
+    const deviceLocationSelect = document.getElementById('deviceLocation');
+    const generateIdBtn = document.getElementById('generateId');
+    
+    deviceNameInput.addEventListener('input', function() {
+    document.getElementById('summary-name').textContent = this.value || '-';
+    });
+    
+    deviceLocationSelect.addEventListener('change', function() {
+    document.getElementById('summary-location').textContent = this.options[this.selectedIndex].text || '-';
+    });
+    
+    generateIdBtn.addEventListener('click', function() {
+    const randomId = 'DEV-' + new Date().getFullYear() + '-' + Math.floor(Math.random() * 1000).toString().padStart(3, '0');
+    deviceIdInput.value = randomId;
+    document.getElementById('summary-id').textContent = randomId;
+    });
+    });
+    </script>
+    
+    <script id="networkConfiguration">
+    document.addEventListener('DOMContentLoaded', function() {
+    const connectionTypes = document.querySelectorAll('.connection-type');
+    const networkConfigs = document.querySelectorAll('.network-config');
+    
+    connectionTypes.forEach(type => {
+    type.addEventListener('click', function() {
+    connectionTypes.forEach(t => {
+    t.classList.remove('border-primary', 'bg-blue-50');
+    t.classList.add('border-gray-200');
+    });
+    
+    this.classList.remove('border-gray-200');
+    this.classList.add('border-primary', 'bg-blue-50');
+    
+    networkConfigs.forEach(config => config.classList.add('hidden'));
+    
+    
+    const selectedConfig = document.getElementById(`${this.dataset.type}-config`);
+    if (selectedConfig) {
+    selectedConfig.classList.remove('hidden');
+    }
+    
+    document.getElementById('summary-connection').textContent = this.querySelector('.font-medium').textContent;
+    });
+    });
+    
+    const radioButtons = document.querySelectorAll('input[type="radio"]');
+    radioButtons.forEach(radio => {
+    radio.addEventListener('change', function() {
+    const container = this.parentElement;
+    const indicator = container.querySelector('div div');
+    
+    document.querySelectorAll(`input[name="${this.name}"]`).forEach(r => {
+    const otherIndicator = r.parentElement.querySelector('div div');
+    otherIndicator.classList.add('hidden');
+    });
+    indicator.classList.remove('hidden');
+    });
+    });
+    });
+    </script>
+    
+    <script id="securityToggles">
+    document.addEventListener('DOMContentLoaded', function() {
+    const toggles = document.querySelectorAll('input[type="checkbox"]');
+    toggles.forEach(toggle => {
+    const container = toggle.nextElementSibling;
+    const slider = container.querySelector('div');
+    
+    toggle.addEventListener('change', function() {
+    if (this.checked) {
+    container.classList.add('bg-primary');
+    container.classList.remove('bg-gray-300');
+    slider.classList.add('translate-x-6');
+    slider.classList.remove('translate-x-0');
+    } else {
+    container.classList.remove('bg-primary');
+    container.classList.add('bg-gray-300');
+    slider.classList.remove('translate-x-6');
+    slider.classList.add('translate-x-0');
+    }
+    });
+    });
+    });
+    </script>
+    
+    <script id="connectionTest">
+    document.addEventListener('DOMContentLoaded', function() {
+    const testBtn = document.getElementById('testConnection');
+    
+    testBtn.addEventListener('click', function() {
+    const originalText = this.innerHTML;
+    this.innerHTML = '<div class="flex items-center space-x-2"><div class="w-4 h-4 animate-spin"><i class="ri-loader-4-line"></i></div><span>Testing...</span></div>';
+    this.disabled = true;
+    
+    setTimeout(() => {
+    this.innerHTML = '<div class="flex items-center space-x-2"><div class="w-4 h-4"><i class="ri-check-line"></i></div><span>Connection Successful</span></div>';
+    this.classList.remove('bg-secondary', 'hover:bg-green-600');
+    this.classList.add('bg-green-500');
+    
+    setTimeout(() => {
+    this.innerHTML = originalText;
+    this.disabled = false;
+    this.classList.remove('bg-green-500');
+    this.classList.add('bg-secondary', 'hover:bg-green-600');
+    }, 2000);
+    }, 3000);
+    });
+    });
+    </script>
+    
+    
+    <script>
+          (function () {
+      'use strict';
+    
+      const originalWindowOpen = window.originalWindowOpen ?? window.open;
+    
+      function processAnchor(url) {
+        // 查找锚点，平滑滚动
+        const anchor = document.querySelector(url);
+        if (anchor) {
+          anchor.scrollIntoView({ behavior: 'smooth' });
+        }
+        // 发送 hashchange 事件
+        const event = new Event('hashchange');
+        event.newURL = url;
+        event.oldURL = window.location.href;
+        // 因为预览 iframe 没有 url，所以需要手动设置
+        window.location.hash = url;
+        window.dispatchEvent(event);
+      }
+    
+      // 重写 window.open
+      window.open = function (url, target, features) {
+        if (url.startsWith('#')) {
+          // 查找锚点，平滑滚动
+          processAnchor(url);
+          return;
+        }
+        originalWindowOpen(url, '_blank', features);
+        return null;
+      };
+    })();
+    
+          
+      window.addEventListener('click', (event) => {
+        const target = event.target;
+        const closest = target.closest('a');
+        if (!closest) return;
+        if (closest.tagName === 'A') {
+          event.preventDefault();
+          const href = closest.getAttribute('href');
+          if (!href) return;
+          // check is void link
+          if (['#', 'javascript:void(0)', ''].includes(href)) {
+            return;
+          }
+          // 锚点链接也不处理
+          if (href.startsWith('#')) {
+            return;
+          }
+          window.open(closest.href, '_blank');
+        }
+      });
+    
+          
+      document.addEventListener('submit', (event) => {
+        event.preventDefault();
+      }, true);
+    
+        </script></body><chatgpt-sidebar data-gpts-theme="light"></chatgpt-sidebar></html>

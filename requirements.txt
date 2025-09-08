@@ -1,0 +1,19 @@
+numpy>=1.19.0
+pandas>=1.2.0
+scikit-learn>=0.24.0
+imbalanced-learn>=0.8.0
+pyyaml>=5.4.1
+joblib>=1.0.0
+matplotlib>=3.3.0
+seaborn>=0.11.0
+tensorflow>=2.5.0
+minisom>=2.2.7
+pyarrow>=3.0.0  # For parquet file support
+ipykernel>=6.0.0  # For Jupyter notebooks
+jupyter>=1.0.0
+notebook>=6.0.0
+
+# Realtime & Service
+paho-mqtt>=1.6.1
+fastapi>=0.110.0
+uvicorn[standard]>=0.24.0

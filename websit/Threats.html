@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IoT Security Monitor - Threat Management</title>
+    <script src="https://cdn.tailwindcss.com/3.4.16"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#57b5e7',
+                        secondary: '#8dd3c7'
+                    },
+                    borderRadius: {
+                        'none': '0px',
+                        'sm': '4px',
+                        DEFAULT: '8px',
+                        'md': '12px',
+                        'lg': '16px',
+                        'xl': '20px',
+                        '2xl': '24px',
+                        '3xl': '32px',
+                        'full': '9999px',
+                        'button': '8px'
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Pacifico&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.6.0/remixicon.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.5.0/echarts.min.js"></script>
+    <link rel="stylesheet" href="assets/styles.css">
+    <!-- Removed inline Tailwind preflight/utilities; using CDN + assets/styles.css -->
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <header class="bg-white border-b border-gray-200 px-6 py-4">
+        <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-8">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
+                        <div class="w-5 h-5 flex items-center justify-center">
+                            <i class="ri-shield-check-line text-white ri-lg"></i>
+                        </div>
+                    </div>
+                    <h1 class="text-xl font-semibold text-gray-900">IoT Security Monitor</h1>
+                </div>
+                <nav class="flex space-x-8">
+                    <a href="Dashboard.html" class="text-gray-600 hover:text-gray-900">Dashboard</a>
+                    <a href="Threats.html" class="text-primary font-medium">Threats</a>
+                    <a href="Devices.html" class="text-gray-600 hover:text-gray-900">Devices</a>
+                    <a href="Analytics.html" class="text-gray-600 hover:text-gray-900">Analytics</a>
+                </nav>
+            </div>
+            <div class="flex items-center space-x-4">
+                <button class="relative w-10 h-10 flex items-center justify-center text-gray-600 hover:text-gray-900">
+                    <div class="w-5 h-5 flex items-center justify-center">
+                        <i class="ri-notification-3-line ri-lg"></i>
+                    </div>
+                    <span class="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full"></span>
+                </button>
+                <div class="w-8 h-8 bg-gray-300 rounded-full flex items-center justify-center">
+                    <div class="w-4 h-4 flex items-center justify-center">
+                        <i class="ri-user-line text-gray-600"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="flex">
+        <main class="flex-1 p-6 space-y-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="text-2xl font-bold text-gray-900">Threat Management</h2>
+                    <p class="text-gray-600 mt-1">Monitor and respond to security threats across your IoT network</p>
+                </div>
+                <div class="flex items-center space-x-3">
+                    <button class="bg-gray-100 text-gray-700 px-4 py-2 rounded-button text-sm font-medium whitespace-nowrap flex items-center space-x-2">
+                        <div class="w-4 h-4 flex items-center justify-center">
+                            <i class="ri-download-line"></i>
+                        </div>
+                        <span>Export</span>
+                    </button>
+                    <button class="bg-primary text-white px-4 py-2 rounded-button text-sm font-medium whitespace-nowrap flex items-center space-x-2">
+                        <div class="w-4 h-4 flex items-center justify-center">
+                            <i class="ri-refresh-line"></i>
+                        </div>
+                        <span>Refresh</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+                <div class="bg-white rounded-lg border border-gray-200 p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-semibold text-gray-900">Total Threats</h3>
+                        <div class="w-6 h-6 flex items-center justify-center">
+                            <i class="ri-error-warning-line text-red-500 ri-lg"></i>
+                        </div>
+                    </div>
+                    <div class="text-3xl font-bold text-gray-900 mb-2">47</div>
+                    <div class="flex items-center text-sm">
+                        <span class="text-red-600 font-medium">+12%</span>
+                        <span class="text-gray-600 ml-2">from last week</span>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-lg border border-gray-200 p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-semibold text-gray-900">Critical</h3>
+                        <div class="w-6 h-6 flex items-center justify-center">
+                            <i class="ri-alarm-warning-line text-red-500 ri-lg"></i>
+                        </div>
+                    </div>
+                    <div class="text-3xl font-bold text-red-600 mb-2">8</div>
+                    <div class="flex items-center text-sm">
+                        <span class="text-red-600 font-medium">Requires immediate action</span>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-lg border border-gray-200 p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-semibold text-gray-900">Resolved Today</h3>
+                        <div class="w-6 h-6 flex items-center justify-center">
+                            <i class="ri-checkbox-circle-line text-green-500 ri-lg"></i>
+                        </div>
+                    </div>
+                    <div class="text-3xl font-bold text-green-600 mb-2">23</div>
+                    <div class="flex items-center text-sm">
+                        <span class="text-green-600 font-medium">Average response: 4.2 min</span>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-lg border border-gray-200 p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-semibold text-gray-900">Response Rate</h3>
+                        <div class="w-6 h-6 flex items-center justify-center">
+                            <i class="ri-speed-up-line text-primary ri-lg"></i>
+                        </div>
+                    </div>
+                    <div class="text-3xl font-bold text-primary mb-2">94.7%</div>
+                    <div class="flex items-center text-sm">
+                        <span class="text-green-600 font-medium">+2.3%</span>
+                        <span class="text-gray-600 ml-2">improvement</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg border border-gray-200 p-6">
+                <div class="flex items-center justify-between mb-6">
+                    <h3 class="text-lg font-semibold text-gray-900">Threat Analytics</h3>
+                    <div class="flex items-center space-x-3">
+                        <div class="flex items-center bg-gray-100 rounded-lg p-1">
+                            <button class="px-3 py-1 rounded bg-white text-gray-900 text-sm font-medium whitespace-nowrap">24H</button>
+                            <button class="px-3 py-1 text-gray-600 text-sm font-medium whitespace-nowrap">7D</button>
+                            <button class="px-3 py-1 text-gray-600 text-sm font-medium whitespace-nowrap">30D</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div>
+                        <h4 class="font-medium text-gray-900 mb-4">Threat Trends</h4>
+                        <div id="threatTrendChart" class="h-64"></div>
+                    </div>
+                    <div>
+                        <h4 class="font-medium text-gray-900 mb-4">Threat Distribution</h4>
+                        <div id="threatDistChart" class="h-64"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg border border-gray-200 p-6">
+                <div class="flex items-center justify-between mb-6">
+                    <h3 class="text-lg font-semibold text-gray-900">Threat Management</h3>
+                    <div class="flex items-center space-x-3">
+                        <div class="relative">
+                            <input type="text" placeholder="Search threats..." class="pl-10 pr-4 py-2 border border-gray-300 rounded-lg text-sm w-64">
+                            <div class="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 flex items-center justify-center">
+                                <i class="ri-search-line text-gray-400"></i>
+                            </div>
+                        </div>
+                        <button class="border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-700 flex items-center space-x-2">
+                            <div class="w-4 h-4 flex items-center justify-center">
+                                <i class="ri-filter-line"></i>
+                            </div>
+                            <span>Filter</span>
+                        </button>
+                        <button class="border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-700 flex items-center space-x-2">
+                            <div class="w-4 h-4 flex items-center justify-center">
+                                <i class="ri-sort-desc"></i>
+                            </div>
+                            <span>Sort</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="mb-4 flex items-center justify-between">
+                    <div class="flex items-center space-x-4">
+                        <label class="flex items-center">
+                            <input type="checkbox" class="hidden" id="selectAll">
+                            <div class="w-4 h-4 border-2 border-gray-300 rounded flex items-center justify-center cursor-pointer select-checkbox">
+                                <div class="w-2 h-2 bg-primary rounded hidden checkmark"></div>
+                            </div>
+                            <span class="ml-2 text-sm text-gray-600">Select All</span>
+                        </label>
+                        <span class="text-sm text-gray-600">47 threats found</span>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <button class="bg-red-600 text-white px-3 py-1 rounded text-sm font-medium whitespace-nowrap disabled:opacity-50" disabled="" id="bulkBlock">
+                            Block Selected
+                        </button>
+                        <button class="bg-orange-600 text-white px-3 py-1 rounded text-sm font-medium whitespace-nowrap disabled:opacity-50" disabled="" id="bulkInvestigate">
+                            Investigate
+                        </button>
+                        <button class="bg-green-600 text-white px-3 py-1 rounded text-sm font-medium whitespace-nowrap disabled:opacity-50" disabled="" id="bulkResolve">
+                            Resolve
+                        </button>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead>
+                            <tr class="border-b border-gray-200">
+                                <th class="text-left py-3 px-4 font-medium text-gray-900">Threat</th>
+                                <th class="text-left py-3 px-4 font-medium text-gray-900">Severity</th>
+                                <th class="text-left py-3 px-4 font-medium text-gray-900">Affected Device</th>
+                                <th class="text-left py-3 px-4 font-medium text-gray-900">Detected</th>
+                                <th class="text-left py-3 px-4 font-medium text-gray-900">Status</th>
+                                <th class="text-left py-3 px-4 font-medium text-gray-900">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-gray-200">
+                            <tr class="hover:bg-gray-50 threat-row">
+                                <td class="py-4 px-4">
+                                    <div class="flex items-center space-x-3">
+                                        <input type="checkbox" class="hidden threat-checkbox">
+                                        <div class="w-4 h-4 border-2 border-gray-300 rounded flex items-center justify-center cursor-pointer select-checkbox">
+                                            <div class="w-2 h-2 bg-primary rounded hidden checkmark"></div>
+                                        </div>
+                                        <div>
+                                            <div class="font-medium text-gray-900">DDoS Attack Pattern</div>
+                                            <div class="text-sm text-gray-600">Unusual traffic spike detected from multiple sources</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="py-4 px-4">
+                                    <span class="bg-red-100 text-red-800 px-2 py-1 rounded text-xs font-medium">Critical</span>
+                                </td>
+                                <td class="py-4 px-4">
+                                    <div class="text-sm text-gray-900">Router-001</div>
+                                    <div class="text-xs text-gray-600">192.168.1.1</div>
+                                </td>
+                                <td class="py-4 px-4">
+                                    <div class="text-sm text-gray-900">2 min ago</div>
+                                    <div class="text-xs text-gray-600">14:32:15</div>
+                                </td>
+                                <td class="py-4 px-4">
+                                    <span class="bg-orange-100 text-orange-800 px-2 py-1 rounded text-xs font-medium">Investigating</span>
+                                </td>
+                                <td class="py-4 px-4">
+                                    <div class="flex items-center space-x-2">
+                                        <button class="bg-red-600 text-white px-2 py-1 rounded text-xs font-medium whitespace-nowrap">Block</button>
+                                        <button class="bg-orange-600 text-white px-2 py-1 rounded text-xs font-medium whitespace-nowrap">Investigate</button>
+                                        <button class="text-gray-600 hover:text-gray-900">
+                                            <div class="w-4 h-4 flex items-center justify-center">
+                                                <i class="ri-more-line"></i>
+                                            </div>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr class="hover:bg-gray-50 threat-row">
+                                <td class="py-4 px-4">
+                                    <div class="flex items-center space-x-3">
+                                        <input type="checkbox" class="hidden threat-checkbox">
+                                        <div class="w-4 h-4 border-2 border-gray-300 rounded flex items-center justify-center cursor-pointer select-checkbox">
+                                            <div class="w-2 h-2 bg-primary rounded hidden checkmark"></div>
+                                        </div>
+                                        <div>
+                                            <div class="font-medium text-gray-900">Malware Signature</div>
+                                            <div class="text-sm text-gray-600">Suspicious executable detected on device filesystem</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="py-4 px-4">
+                                    <span class="bg-red-100 text-red-800 px-2 py-1 rounded text-xs font-medium">Critical</span>
+                                </td>
+                                <td class="py-4 px-4">
+                                    <div class="text-sm text-gray-900">Camera-007</div>
+                                    <div class="text-xs text-gray-600">192.168.1.15</div>
+                                </td>
+                                <td class="py-4 px-4">
+                                    <div class="text-sm text-gray-900">5 min ago</div>
+                                    <div class="text-xs text-gray-600">14:29:42</div>
+                                </td>
+                                <td class="py-4 px-4">
+                                    <span class="bg-red-100 text-red-800 px-2 py-1 rounded text-xs font-medium">Active</span>
+                                </td>
+                                <td class="py-4 px-4">
+                                    <div class="flex items-center space-x-2">
+                                        <button class="bg-red-600 text-white px-2 py-1 rounded text-xs font-medium whitespace-nowrap">Block</button>
+                                        <button class="bg-orange-600 text-white px-2 py-1 rounded text-xs font-medium whitespace-nowrap">Investigate</button>
+                                        <button class="text-gray-600 hover:text-gray-900">
+                                            <div class="w-4 h-4 flex items-center justify-center">
+                                                <i class="ri-more-line"></i>
+                                            </div>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr class="hover:bg-gray-50 threat-row">
+                                <td class="py-4 px-4">
+                                    <div class="flex items-center space-x-3">
+                                        <input type="checkbox" class="hidden threat-checkbox">
+                                        <div class="w-4 h-4 border-2 border-gray-300 rounded flex items-center justify-center cursor-pointer select-checkbox">
+                                            <div class="w-2 h-2 bg-primary rounded hidden checkmark"></div>
+                                        </div>
+                                        <div>
+                                            <div class="font-medium text-gray-900">Brute Force Attack</div>
+                                            <div class="text-sm text-gray-600">Multiple failed authentication attempts detected</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="py-4 px-4">
+                                    <span class="bg-orange-100 text-orange-800 px-2 py-1 rounded text-xs font-medium">High</span>
+                                </td>
+                                <td class="py-4 px-4">
+                                    <div class="text-sm text-gray-900">Smart Lock-003</div>
+                                    <div class="text-xs text-gray-600">192.168.1.23</div>
+                                </td>
+                                <td class="py-4 px-4">
+                                    <div class="text-sm text-gray-900">8 min ago</div>
+                                    <div class="text-xs text-gray-600">14:26:18</div>
+                                </td>
+                                <td class="py-4 px-4">
+                                    <span class="bg-red-100 text-red-800 px-2 py-1 rounded text-xs font-medium">Active</span>
+                                </td>
+                                <td class="py-4 px-4">
+                                    <div class="flex items-center space-x-2">
+                                        <button class="bg-red-600 text-white px-2 py-1 rounded text-xs font-medium whitespace-nowrap">Block</button>
+                                        <button class="bg-orange-600 text-white px-2 py-1 rounded text-xs font-medium whitespace-nowrap">Investigate</button>
+                                        <button class="text-gray-600 hover:text-gray-900">
+                                            <div class="w-4 h-4 flex items-center justify-center">
+                                                <i class="ri-more-line"></i>
+                                            </div>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr class="hover:bg-gray-50 threat-row">
+                                <td class="py-4 px-4">
+                                    <div class="flex items-center space-x-3">
+                                        <input type="checkbox" class="hidden threat-checkbox">
+                                        <div class="w-4 h-4 border-2 border-gray-300 rounded flex items-center justify-center cursor-pointer select-checkbox">
+                                            <div class="w-2 h-2 bg-primary rounded hidden checkmark"></div>
+                                        </div>
+                                        <div>
+                                            <div class="font-medium text-gray-900">Unauthorized Access</div>
+                                            <div class="text-sm text-gray-600">Unknown device attempting network connection</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="py-4 px-4">
+                                    <span class="bg-orange-100 text-orange-800 px-2 py-1 rounded text-xs font-medium">High</span>
+                                </td>
+                                <td class="py-4 px-4">
+                                    <div class="text-sm text-gray-900">Network Gateway</div>
+                                    <div class="text-xs text-gray-600">192.168.1.254</div>
+                                </td>
+                                <td class="py-4 px-4">
+                                    <div class="text-sm text-gray-900">12 min ago</div>
+                                    <div class="text-xs text-gray-600">14:22:33</div>
+                                </td>
+                                <td class="py-4 px-4">
+                                    <span class="bg-green-100 text-green-800 px-2 py-1 rounded text-xs font-medium">Blocked</span>
+                                </td>
+                                <td class="py-4 px-4">
+                                    <div class="flex items-center space-x-2">
+                                        <button class="bg-green-600 text-white px-2 py-1 rounded text-xs font-medium whitespace-nowrap">Resolve</button>
+                                        <button class="bg-gray-600 text-white px-2 py-1 rounded text-xs font-medium whitespace-nowrap">Details</button>
+                                        <button class="text-gray-600 hover:text-gray-900">
+                                            <div class="w-4 h-4 flex items-center justify-center">
+                                                <i class="ri-more-line"></i>
+                                            </div>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr class="hover:bg-gray-50 threat-row">
+                                <td class="py-4 px-4">
+                                    <div class="flex items-center space-x-3">
+                                        <input type="checkbox" class="hidden threat-checkbox">
+                                        <div class="w-4 h-4 border-2 border-gray-300 rounded flex items-center justify-center cursor-pointer select-checkbox">
+                                            <div class="w-2 h-2 bg-primary rounded hidden checkmark"></div>
+                                        </div>
+                                        <div>
+                                            <div class="font-medium text-gray-900">Data Exfiltration</div>
+                                            <div class="text-sm text-gray-600">Unusual outbound data transfer detected</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="py-4 px-4">
+                                    <span class="bg-yellow-100 text-yellow-800 px-2 py-1 rounded text-xs font-medium">Medium</span>
+                                </td>
+                                <td class="py-4 px-4">
+                                    <div class="text-sm text-gray-900">Sensor-015</div>
+                                    <div class="text-xs text-gray-600">192.168.1.42</div>
+                                </td>
+                                <td class="py-4 px-4">
+                                    <div class="text-sm text-gray-900">15 min ago</div>
+                                    <div class="text-xs text-gray-600">14:19:07</div>
+                                </td>
+                                <td class="py-4 px-4">
+                                    <span class="bg-orange-100 text-orange-800 px-2 py-1 rounded text-xs font-medium">Monitoring</span>
+                                </td>
+                                <td class="py-4 px-4">
+                                    <div class="flex items-center space-x-2">
+                                        <button class="bg-red-600 text-white px-2 py-1 rounded text-xs font-medium whitespace-nowrap">Block</button>
+                                        <button class="bg-orange-600 text-white px-2 py-1 rounded text-xs font-medium whitespace-nowrap">Investigate</button>
+                                        <button class="text-gray-600 hover:text-gray-900">
+                                            <div class="w-4 h-4 flex items-center justify-center">
+                                                <i class="ri-more-line"></i>
+                                            </div>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="flex items-center justify-between mt-6">
+                    <div class="text-sm text-gray-600">
+                        Showing 1-5 of 47 threats
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <button class="px-3 py-1 border border-gray-300 rounded text-sm text-gray-600 disabled:opacity-50" disabled="">
+                            Previous
+                        </button>
+                        <button class="px-3 py-1 bg-primary text-white rounded text-sm">1</button>
+                        <button class="px-3 py-1 border border-gray-300 rounded text-sm text-gray-600">2</button>
+                        <button class="px-3 py-1 border border-gray-300 rounded text-sm text-gray-600">3</button>
+                        <button class="px-3 py-1 border border-gray-300 rounded text-sm text-gray-600">
+                            Next
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <aside class="w-80 bg-white border-l border-gray-200 p-6 space-y-6">
+            <div>
+                <h3 class="text-lg font-semibold text-gray-900 mb-4">Threat Filters</h3>
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Severity Level</label>
+                        <div class="space-y-2">
+                            <label class="flex items-center">
+                                <input type="checkbox" class="hidden severity-filter" data-severity="critical">
+                                <div class="w-4 h-4 border-2 border-gray-300 rounded flex items-center justify-center cursor-pointer select-checkbox">
+                                    <div class="w-2 h-2 bg-primary rounded hidden checkmark"></div>
+                                </div>
+                                <span class="ml-2 text-sm text-gray-700">Critical (8)</span>
+                            </label>
+                            <label class="flex items-center">
+                                <input type="checkbox" class="hidden severity-filter" data-severity="high">
+                                <div class="w-4 h-4 border-2 border-gray-300 rounded flex items-center justify-center cursor-pointer select-checkbox">
+                                    <div class="w-2 h-2 bg-primary rounded hidden checkmark"></div>
+                                </div>
+                                <span class="ml-2 text-sm text-gray-700">High (15)</span>
+                            </label>
+                            <label class="flex items-center">
+                                <input type="checkbox" class="hidden severity-filter" data-severity="medium">
+                                <div class="w-4 h-4 border-2 border-gray-300 rounded flex items-center justify-center cursor-pointer select-checkbox">
+                                    <div class="w-2 h-2 bg-primary rounded hidden checkmark"></div>
+                                </div>
+                                <span class="ml-2 text-sm text-gray-700">Medium (18)</span>
+                            </label>
+                            <label class="flex items-center">
+                                <input type="checkbox" class="hidden severity-filter" data-severity="low">
+                                <div class="w-4 h-4 border-2 border-gray-300 rounded flex items-center justify-center cursor-pointer select-checkbox">
+                                    <div class="w-2 h-2 bg-primary rounded hidden checkmark"></div>
+                                </div>
+                                <span class="ml-2 text-sm text-gray-700">Low (6)</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Status</label>
+                        <div class="space-y-2">
+                            <label class="flex items-center">
+                                <input type="checkbox" class="hidden status-filter" data-status="active">
+                                <div class="w-4 h-4 border-2 border-gray-300 rounded flex items-center justify-center cursor-pointer select-checkbox">
+                                    <div class="w-2 h-2 bg-primary rounded hidden checkmark"></div>
+                                </div>
+                                <span class="ml-2 text-sm text-gray-700">Active (23)</span>
+                            </label>
+                            <label class="flex items-center">
+                                <input type="checkbox" class="hidden status-filter" data-status="investigating">
+                                <div class="w-4 h-4 border-2 border-gray-300 rounded flex items-center justify-center cursor-pointer select-checkbox">
+                                    <div class="w-2 h-2 bg-primary rounded hidden checkmark"></div>
+                                </div>
+                                <span class="ml-2 text-sm text-gray-700">Investigating (12)</span>
+                            </label>
+                            <label class="flex items-center">
+                                <input type="checkbox" class="hidden status-filter" data-status="blocked">
+                                <div class="w-4 h-4 border-2 border-gray-300 rounded flex items-center justify-center cursor-pointer select-checkbox">
+                                    <div class="w-2 h-2 bg-primary rounded hidden checkmark"></div>
+                                </div>
+                                <span class="ml-2 text-sm text-gray-700">Blocked (8)</span>
+                            </label>
+                            <label class="flex items-center">
+                                <input type="checkbox" class="hidden status-filter" data-status="resolved">
+                                <div class="w-4 h-4 border-2 border-gray-300 rounded flex items-center justify-center cursor-pointer select-checkbox">
+                                    <div class="w-2 h-2 bg-primary rounded hidden checkmark"></div>
+                                </div>
+                                <span class="ml-2 text-sm text-gray-700">Resolved (4)</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Date Range</label>
+                        <div class="space-y-2">
+                            <input type="date" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+                            <input type="date" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm">
+                        </div>
+                    </div>
+
+                    <button class="w-full bg-primary text-white px-4 py-2 rounded-button text-sm font-medium whitespace-nowrap">
+                        Apply Filters
+                    </button>
+                </div>
+            </div>
+
+            <div>
+                <h3 class="text-lg font-semibold text-gray-900 mb-4">Recent Activity</h3>
+                <div class="space-y-3">
+                    <div class="flex items-start space-x-3 p-3 bg-red-50 rounded-lg">
+                        <div class="w-2 h-2 bg-red-500 rounded-full mt-2"></div>
+                        <div class="flex-1">
+                            <div class="text-sm font-medium text-gray-900">Critical threat blocked</div>
+                            <div class="text-xs text-gray-600">Router-001 • 2 min ago</div>
+                        </div>
+                    </div>
+                    <div class="flex items-start space-x-3 p-3 bg-orange-50 rounded-lg">
+                        <div class="w-2 h-2 bg-orange-500 rounded-full mt-2"></div>
+                        <div class="flex-1">
+                            <div class="text-sm font-medium text-gray-900">Investigation started</div>
+                            <div class="text-xs text-gray-600">Camera-007 • 5 min ago</div>
+                        </div>
+                    </div>
+                    <div class="flex items-start space-x-3 p-3 bg-green-50 rounded-lg">
+                        <div class="w-2 h-2 bg-green-500 rounded-full mt-2"></div>
+                        <div class="flex-1">
+                            <div class="text-sm font-medium text-gray-900">Threat resolved</div>
+                            <div class="text-xs text-gray-600">Sensor-012 • 8 min ago</div>
+                        </div>
+                    </div>
+                    <div class="flex items-start space-x-3 p-3 bg-blue-50 rounded-lg">
+                        <div class="w-2 h-2 bg-blue-500 rounded-full mt-2"></div>
+                        <div class="flex-1">
+                            <div class="text-sm font-medium text-gray-900">New device scanned</div>
+                            <div class="text-xs text-gray-600">Smart Lock-004 • 12 min ago</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <h3 class="text-lg font-semibold text-gray-900 mb-4">Quick Actions</h3>
+                <div class="space-y-2">
+                    <button class="w-full bg-red-600 text-white px-4 py-2 rounded-button text-sm font-medium whitespace-nowrap flex items-center justify-center space-x-2">
+                        <div class="w-4 h-4 flex items-center justify-center">
+                            <i class="ri-shield-cross-line"></i>
+                        </div>
+                        <span>Block All Critical</span>
+                    </button>
+                    <button class="w-full bg-orange-600 text-white px-4 py-2 rounded-button text-sm font-medium whitespace-nowrap flex items-center justify-center space-x-2">
+                        <div class="w-4 h-4 flex items-center justify-center">
+                            <i class="ri-search-eye-line"></i>
+                        </div>
+                        <span>Investigate All High</span>
+                    </button>
+                    <button class="w-full bg-gray-600 text-white px-4 py-2 rounded-button text-sm font-medium whitespace-nowrap flex items-center justify-center space-x-2">
+                        <div class="w-4 h-4 flex items-center justify-center">
+                            <i class="ri-scan-line"></i>
+                        </div>
+                        <span>Full Network Scan</span>
+                    </button>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <footer class="bg-white border-t border-gray-200 px-6 py-4">
+        <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-6">
+                <div class="flex items-center space-x-2 text-sm text-gray-600">
+                    <div class="w-4 h-4 flex items-center justify-center">
+                        <i class="ri-refresh-line text-green-500"></i>
+                    </div>
+                    <span>Auto-refresh: 30s</span>
+                </div>
+                <div class="flex items-center space-x-2 text-sm text-gray-600">
+                    <div class="w-4 h-4 flex items-center justify-center">
+                        <i class="ri-database-2-line text-blue-500"></i>
+                    </div>
+                    <span>Last sync: 2 seconds ago</span>
+                </div>
+            </div>
+            <div class="flex items-center space-x-4">
+                <button class="text-gray-600 hover:text-gray-900">
+                    <div class="w-5 h-5 flex items-center justify-center">
+                        <i class="ri-settings-3-line ri-lg"></i>
+                    </div>
+                </button>
+                <div class="text-sm text-gray-500">
+                    Monitoring 247 devices
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script id="checkboxScript">
+        document.addEventListener('DOMContentLoaded', function() {
+            const selectAllCheckbox = document.getElementById('selectAll');
+            const selectAllContainer = selectAllCheckbox.nextElementSibling;
+            const selectAllCheckmark = selectAllContainer.querySelector('.checkmark');
+            const threatCheckboxes = document.querySelectorAll('.threat-checkbox');
+            const bulkButtons = [document.getElementById('bulkBlock'), document.getElementById('bulkInvestigate'), document.getElementById('bulkResolve')];
+
+            function updateBulkButtons() {
+                const checkedCount = Array.from(threatCheckboxes).filter(cb => cb.checked).length;
+                bulkButtons.forEach(btn => {
+                    btn.disabled = checkedCount === 0;
+                });
+            }
+
+            selectAllContainer.addEventListener('click', function() {
+                selectAllCheckbox.checked = !selectAllCheckbox.checked;
+                if (selectAllCheckbox.checked) {
+                    selectAllCheckmark.classList.remove('hidden');
+                    selectAllContainer.classList.add('bg-primary', 'border-primary');
+                } else {
+                    selectAllCheckmark.classList.add('hidden');
+                    selectAllContainer.classList.remove('bg-primary', 'border-primary');
+                }
+
+                threatCheckboxes.forEach(checkbox => {
+                    checkbox.checked = selectAllCheckbox.checked;
+                    const container = checkbox.nextElementSibling;
+                    const checkmark = container.querySelector('.checkmark');
+                    if (checkbox.checked) {
+                        checkmark.classList.remove('hidden');
+                        container.classList.add('bg-primary', 'border-primary');
+                    } else {
+                        checkmark.classList.add('hidden');
+                        container.classList.remove('bg-primary', 'border-primary');
+                    }
+                });
+                updateBulkButtons();
+            });
+
+            threatCheckboxes.forEach(checkbox => {
+                const container = checkbox.nextElementSibling;
+                const checkmark = container.querySelector('.checkmark');
+                
+                container.addEventListener('click', function() {
+                    checkbox.checked = !checkbox.checked;
+                    if (checkbox.checked) {
+                        checkmark.classList.remove('hidden');
+                        container.classList.add('bg-primary', 'border-primary');
+                    } else {
+                        checkmark.classList.add('hidden');
+                        container.classList.remove('bg-primary', 'border-primary');
+                    }
+
+                    const allChecked = Array.from(threatCheckboxes).every(cb => cb.checked);
+                    const noneChecked = Array.from(threatCheckboxes).every(cb => !cb.checked);
+                    
+                    if (allChecked) {
+                        selectAllCheckbox.checked = true;
+                        selectAllCheckmark.classList.remove('hidden');
+                        selectAllContainer.classList.add('bg-primary', 'border-primary');
+                    } else {
+                        selectAllCheckbox.checked = false;
+                        selectAllCheckmark.classList.add('hidden');
+                        selectAllContainer.classList.remove('bg-primary', 'border-primary');
+                    }
+                    updateBulkButtons();
+                });
+            });
+
+            document.querySelectorAll('.severity-filter, .status-filter').forEach(filter => {
+                const container = filter.nextElementSibling;
+                const checkmark = container.querySelector('.checkmark');
+                
+                container.addEventListener('click', function() {
+                    filter.checked = !filter.checked;
+                    if (filter.checked) {
+                        checkmark.classList.remove('hidden');
+                        container.classList.add('bg-primary', 'border-primary');
+                    } else {
+                        checkmark.classList.add('hidden');
+                        container.classList.remove('bg-primary', 'border-primary');
+                    }
+                });
+            });
+        });
+    </script>
+
+    <script id="threatChartsScript">
+        document.addEventListener('DOMContentLoaded', function() {
+            const trendChartDom = document.getElementById('threatTrendChart');
+            const trendChart = echarts.init(trendChartDom);
+            
+            const trendOption = {
+                animation: false,
+                grid: {
+                    top: 20,
+                    right: 20,
+                    bottom: 40,
+                    left: 40,
+                    containLabel: true
+                },
+                tooltip: {
+                    trigger: 'axis',
+                    backgroundColor: 'rgba(255, 255, 255, 0.9)',
+                    borderColor: '#e5e7eb',
+                    textStyle: {
+                        color: '#1f2937'
+                    }
+                },
+                xAxis: {
+                    type: 'category',
+                    data: ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00', '24:00'],
+                    axisLine: {
+                        lineStyle: {
+                            color: '#e5e7eb'
+                        }
+                    },
+                    axisLabel: {
+                        color: '#6b7280'
+                    }
+                },
+                yAxis: {
+                    type: 'value',
+                    axisLine: {
+                        lineStyle: {
+                            color: '#e5e7eb'
+                        }
+                    },
+                    axisLabel: {
+                        color: '#6b7280'
+                    },
+                    splitLine: {
+                        lineStyle: {
+                            color: '#f3f4f6'
+                        }
+                    }
+                },
+                series: [
+                    {
+                        name: 'Critical',
+                        type: 'line',
+                        smooth: true,
+                        data: [2, 4, 3, 8, 6, 5, 8],
+                        lineStyle: {
+                            color: 'rgba(252, 141, 98, 1)',
+                            width: 3
+                        },
+                        itemStyle: {
+                            color: 'rgba(252, 141, 98, 1)'
+                        },
+                        areaStyle: {
+                            color: {
+                                type: 'linear',
+                                x: 0,
+                                y: 0,
+                                x2: 0,
+                                y2: 1,
+                                colorStops: [{
+                                    offset: 0,
+                                    color: 'rgba(252, 141, 98, 0.1)'
+                                }, {
+                                    offset: 1,
+                                    color: 'rgba(252, 141, 98, 0.01)'
+                                }]
+                            }
+                        },
+                        showSymbol: false
+                    },
+                    {
+                        name: 'High',
+                        type: 'line',
+                        smooth: true,
+                        data: [8, 12, 10, 15, 18, 14, 15],
+                        lineStyle: {
+                            color: 'rgba(251, 191, 114, 1)',
+                            width: 3
+                        },
+                        itemStyle: {
+                            color: 'rgba(251, 191, 114, 1)'
+                        },
+                        areaStyle: {
+                            color: {
+                                type: 'linear',
+                                x: 0,
+                                y: 0,
+                                x2: 0,
+                                y2: 1,
+                                colorStops: [{
+                                    offset: 0,
+                                    color: 'rgba(251, 191, 114, 0.1)'
+                                }, {
+                                    offset: 1,
+                                    color: 'rgba(251, 191, 114, 0.01)'
+                                }]
+                            }
+                        },
+                        showSymbol: false
+                    },
+                    {
+                        name: 'Medium',
+                        type: 'line',
+                        smooth: true,
+                        data: [15, 18, 20, 22, 19, 16, 18],
+                        lineStyle: {
+                            color: 'rgba(141, 211, 199, 1)',
+                            width: 3
+                        },
+                        itemStyle: {
+                            color: 'rgba(141, 211, 199, 1)'
+                        },
+                        areaStyle: {
+                            color: {
+                                type: 'linear',
+                                x: 0,
+                                y: 0,
+                                x2: 0,
+                                y2: 1,
+                                colorStops: [{
+                                    offset: 0,
+                                    color: 'rgba(141, 211, 199, 0.1)'
+                                }, {
+                                    offset: 1,
+                                    color: 'rgba(141, 211, 199, 0.01)'
+                                }]
+                            }
+                        },
+                        showSymbol: false
+                    }
+                ]
+            };
+            
+            trendChart.setOption(trendOption);
+
+            const distChartDom = document.getElementById('threatDistChart');
+            const distChart = echarts.init(distChartDom);
+            
+            const distOption = {
+                animation: false,
+                tooltip: {
+                    trigger: 'item',
+                    backgroundColor: 'rgba(255, 255, 255, 0.9)',
+                    borderColor: '#e5e7eb',
+                    textStyle: {
+                        color: '#1f2937'
+                    }
+                },
+                series: [
+                    {
+                        name: 'Threat Types',
+                        type: 'pie',
+                        radius: ['40%', '70%'],
+                        center: ['50%', '50%'],
+                        data: [
+                            { value: 8, name: 'Malware', itemStyle: { color: 'rgba(252, 141, 98, 1)', borderRadius: 4 } },
+                            { value: 15, name: 'Network Attack', itemStyle: { color: 'rgba(251, 191, 114, 1)', borderRadius: 4 } },
+                            { value: 12, name: 'Unauthorized Access', itemStyle: { color: 'rgba(141, 211, 199, 1)', borderRadius: 4 } },
+                            { value: 12, name: 'Data Breach', itemStyle: { color: 'rgba(87, 181, 231, 1)', borderRadius: 4 } }
+                        ],
+                        emphasis: {
+                            itemStyle: {
+                                shadowBlur: 10,
+                                shadowOffsetX: 0,
+                                shadowColor: 'rgba(0, 0, 0, 0.5)'
+                            }
+                        },
+                        label: {
+                            color: '#1f2937'
+                        }
+                    }
+                ]
+            };
+            
+            distChart.setOption(distOption);
+        });
+    </script>
+
+    <script id="threatsFetchScript">
+        document.addEventListener('DOMContentLoaded', async function () {
+            function setCardValue(titleText, value) {
+                const cards = document.querySelectorAll('div.p-6');
+                cards.forEach(card => {
+                    if (card.querySelector('h3') && card.querySelector('h3').textContent.includes(titleText)) {
+                        const valEl = card.querySelector('div.text-3xl');
+                        if (valEl) valEl.textContent = String(value);
+                    }
+                });
+            }
+
+            async function fetchThreats() {
+                try {
+                    const res = await fetch('http://localhost:8000/threats');
+                    const data = await res.json();
+
+                    // Totals -> map to cards by titles
+                    if (data?.totals) {
+                        if (data.totals.open_incidents !== undefined) setCardValue('Total Threats', data.totals.open_incidents);
+                        if (data.totals.critical_today !== undefined) setCardValue('Critical', data.totals.critical_today);
+                        if (data.totals.resolved_today !== undefined) setCardValue('Resolved Today', data.totals.resolved_today);
+                        if (data.totals.open_incidents !== undefined) setCardValue('Response Rate', `${(94.7).toFixed(1)}%`); // placeholder
+                    }
+
+                    // Charts (if containers exist)
+                    const ttDom = document.getElementById('threatTrendChart');
+                    if (ttDom && window.echarts && data?.timeline) {
+                        const chart = echarts.getInstanceByDom(ttDom) || echarts.init(ttDom);
+                        chart.setOption({
+                            animation: false,
+                            tooltip: { trigger: 'axis' },
+                            legend: { data: ['Critical', 'Warning', 'Resolved'] },
+                            xAxis: { type: 'category', data: data.timeline.times || [] },
+                            yAxis: { type: 'value' },
+                            series: [
+                                { name: 'Critical', type: 'line', data: data.timeline.critical || [] },
+                                { name: 'Warning', type: 'line', data: data.timeline.warning || [] },
+                                { name: 'Resolved', type: 'line', data: data.timeline.resolved || [] },
+                            ]
+                        });
+                    }
+
+                    const tdDom = document.getElementById('threatDistChart');
+                    if (tdDom && window.echarts && data?.totals) {
+                        const chart = echarts.getInstanceByDom(tdDom) || echarts.init(tdDom);
+                        chart.setOption({
+                            animation: false,
+                            tooltip: { trigger: 'item' },
+                            series: [{
+                                type: 'pie',
+                                radius: ['40%', '70%'],
+                                data: [
+                                    { value: data.totals.critical_today || 0, name: 'Critical' },
+                                    { value: data.totals.warnings_today || 0, name: 'Warning' },
+                                    { value: data.totals.resolved_today || 0, name: 'Resolved' },
+                                ]
+                            }]
+                        });
+                    }
+                } catch (e) {
+                    console.warn('Failed to fetch /threats', e);
+                }
+            }
+
+            await fetchThreats();
+            setInterval(fetchThreats, 30000);
+        });
+    </script>
+
+    <script>
+        (function () {
+            'use strict';
+
+            const originalWindowOpen = window.originalWindowOpen ?? window.open;
+
+            function processAnchor(url) {
+                // 查找锚点，平滑滚动
+                const anchor = document.querySelector(url);
+                if (anchor) {
+                    anchor.scrollIntoView({ behavior: 'smooth' });
+                }
+                // 发送 hashchange 事件
+                const event = new Event('hashchange');
+                event.newURL = url;
+                event.oldURL = window.location.href;
+                // 因为预览 iframe 没有 url，所以需要手动设置
+                window.location.hash = url;
+                window.dispatchEvent(event);
+            }
+
+            // 重写 window.open
+            window.open = function (url, target, features) {
+                if (url.startsWith('#')) {
+                    // 查找锚点，平滑滚动
+                    processAnchor(url);
+                    return;
+                }
+                originalWindowOpen(url, '_blank', features);
+                return null;
+            };
+        })();
+
+        window.addEventListener('click', (event) => {
+            const target = event.target;
+            const closest = target.closest('a');
+            if (!closest) return;
+            if (closest.tagName === 'A') {
+                event.preventDefault();
+                const href = closest.getAttribute('href');
+                if (!href) return;
+                // check is void link
+                if (['#', 'javascript:void(0)', ''].includes(href)) {
+                    return;
+                }
+                // 锚点链接也不处理
+                if (href.startsWith('#')) {
+                    return;
+                }
+                window.open(closest.href, '_blank');
+            }
+        });
+
+        document.addEventListener('submit', (event) => {
+            event.preventDefault();
+        }, true);
+    </script>
+
+    <style></style>
+
+    <script id="linkOverrideScript"></script>
+
+    <design-editor-button style="display: none; z-index: 2147483647; position: fixed;"></design-editor-button>
+</body>
+</html>

@@ -1,0 +1,198 @@
+# Model configurations
+model:
+  som:
+    x: 10                    # SOM grid x-dimension
+    y: 10                    # SOM grid y-dimension
+    input_len: None          # Will be set based on input data
+    sigma: 1.0               # Spread of the neighborhood
+    learning_rate: 0.09       # Initial learning rate
+    iterations: 5000         # Number of training iterations
+    random_seed: 42         # Number of training iterations
+    verbose: 2
+    activation_distance: 'euclidean'
+    neighborhood_function: 'gaussian'
+    topology: 'hexagonal'
+      
+  autoencoder:
+    input_dim: None          # Will be set based on input data
+    encoding_dim: 32        # Dimension of the encoded representation
+    hidden_layers: [128,64]
+    learning_rate: 0.0001     # Learning rate
+    epochs: 100              # Number of training epochs
+    batch_size: 512           # Batch size
+  
+  # Deep Belief Network (DBN) parameters
+  dbn:
+    n_hidden: [128, 64, 32]      # Number of hidden units per layer
+    learning_rate: [0.01, 0.01, 0.01] # Learning rate per layer
+    momentum: [0, 0, 0]     # Momentum per layer
+    decay: [0.0000, 0.0000, 0.0000]        # Weight decay per layer
+    batch_size: [512, 512, 512]      # Batch size per layer
+    num_epochs: [20, 20, 20]      # Number of epochs per layer
+    num_epochs_fin: 30
+    k: [1, 1, 1]                  # Number of Gibbs sampling steps per layer
+    device: "cpu"                 # Device to use (cpu/cuda)
+    lr_fin: 1e-7
+    batch_size_fin: 512
+    n_classes: 40
+
+  # Hybrid Model parameters
+  HybridModel:
+    ae_weight: 0.7
+    som_weight: 0.3
+# PSO optimization parameters
+pso:
+  n_particles: 10           # Number of particles
+  n_iterations: 20          # Number of iterations
+  w: 0.5                    # Inertia weight
+  c1: 1.0                   # Cognitive parameter
+  c2: 2.0                   # Social parameter
+
+# Training parameters
+training:
+  test_size: 0.2            # Test set size ratio
+  random_state: 42          # Random seed for reproducibility
+  n_folds: 5                # Number of cross-validation folds
+
+# Paths
+paths:
+  data_dir: "./data"
+  raw_data: "./data/raw"
+  processed_data: "./data/processed"
+  results: "./data/results"
+  models: "./models"
+
+# Common configurations for all datasets
+common:
+  # Base path for all datasets
+  base_path: "./data"
+  
+  # Common preprocessing settings
+  preprocessing:
+    normalize: true
+    handle_imbalance: true
+    remove_duplicates: true
+    remove_constant_features: true
+    remove_correlated_features: true
+    
+  # Feature selection parameters
+  feature_selection:
+    multicollinearity_threshold: 0.95
+    min_variance_threshold: 0.01
+    
+  # Data splitting ratios
+  train_ratio: 0.6
+  val_ratio: 0.2
+  test_ratio: 0.2
+
+# Dataset Configurations
+
+# NSL-KDD Dataset
+NSL-KDD:
+  # File paths (relative to data/NSL-KDD/raw/)
+  train_file: "KDDTrain+.txt"
+  test_file: "KDDTest+.txt"
+  
+  # Dataset specific parameters
+  target_column: "class"
+  binary_target_column: "binary_class"
+  attack_type_column: "class"
+  
+  # Data paths
+  data_path: "./data/NSL-KDD/raw"
+  
+  # Feature types
+  feature_types:
+    numeric: [
+        "duration", "src_bytes", "dst_bytes", "wrong_fragment", "urgent",
+        "hot", "num_failed_logins", "num_compromised", "root_shell",
+        "su_attempted", "num_root", "num_file_creations", "num_shells",
+        "num_access_files", "num_outbound_cmds", "count", "srv_count",
+        "serror_rate", "srv_serror_rate", "rerror_rate", "srv_rerror_rate",
+        "same_srv_rate", "diff_srv_rate", "srv_diff_host_rate",
+        "dst_host_count", "dst_host_srv_count", "dst_host_same_srv_rate",
+        "dst_host_diff_srv_rate", "dst_host_same_src_port_rate",
+        "dst_host_srv_diff_host_rate", "dst_host_serror_rate",
+        "dst_host_srv_serror_rate", "dst_host_rerror_rate",
+        "dst_host_srv_rerror_rate"
+    ]
+    categorical: ["protocol_type", "service", "flag"]
+    binary: [
+        "land", "logged_in", "is_host_login", "is_guest_login"
+    ]
+  
+  # Preprocessing configuration
+  preprocessing:
+    normalize: true
+    handle_imbalance: true
+    remove_duplicates: true
+    remove_constant_features: true
+    remove_correlated_features: true
+  
+  # Column names (for files without headers)
+  columns: [
+      "duration", "protocol_type", "service", "flag", "src_bytes", "dst_bytes",
+      "land", "wrong_fragment", "urgent", "hot", "num_failed_logins",
+      "logged_in", "num_compromised", "root_shell", "su_attempted", "num_root",
+      "num_file_creations", "num_shells", "num_access_files", "num_outbound_cmds",
+      "is_host_login", "is_guest_login", "count", "srv_count", "serror_rate",
+      "srv_serror_rate", "rerror_rate", "srv_rerror_rate", "same_srv_rate",
+      "diff_srv_rate", "srv_diff_host_rate", "dst_host_count", "dst_host_srv_count",
+      "dst_host_same_srv_rate", "dst_host_diff_srv_rate", "dst_host_same_src_port_rate",
+      "dst_host_srv_diff_host_rate", "dst_host_serror_rate", "dst_host_srv_serror_rate",
+      "dst_host_rerror_rate", "dst_host_srv_rerror_rate", "class", "difficulty"
+  ]
+
+# UNSW-NB15 Dataset
+UNSW-NB15:
+  # File paths (relative to data/UNSW-NB15/raw/)
+  train_file: "UNSW_NB15_training-set.csv"
+  test_file: "UNSW_NB15_testing-set.csv"
+  
+  # Dataset specific parameters
+  target_column: "attack_cat"
+  binary_target_column: "binary_label"
+  attack_type_column: "attack_cat"
+  
+  # Data paths
+  data_path: "./data/UNSW-NB15/raw"
+  
+  # Feature types (will be auto-detected if not specified)
+  feature_types:
+    numeric: []
+    categorical: []
+    binary: []
+  
+  # Preprocessing configuration
+  preprocessing:
+    normalize: true
+    handle_imbalance: true
+    remove_duplicates: true
+    remove_constant_features: false
+    remove_correlated_features: true
+
+# CICIoT2023 Dataset
+CICIoT2023:
+  # File patterns (relative to data/CICIoT2023/raw/)
+  train_file: "*.parquet"  # Pattern to match training files
+  
+  # Dataset specific parameters
+  target_column: "label"
+  binary_target_column: "binary_label"
+  
+  # Data paths
+  data_path: "./data/CICIoT2023/raw"
+  
+  # Feature types (will be auto-detected if not specified)
+  feature_types:
+    numeric: []
+    categorical: []
+    binary: []
+  
+  # Preprocessing configuration
+  preprocessing:
+    normalize: true
+    handle_imbalance: true
+    remove_duplicates: true
+    remove_constant_features: true
+    remove_correlated_features: true
