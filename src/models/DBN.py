@@ -72,6 +72,9 @@ class DBN(nn.Module):
         self.decay = decay if decay is not None else config['decay']
         self.batch_size = batch_size if batch_size is not None else config['batch_size']
         self.num_epochs = num_epochs if num_epochs is not None else config['num_epochs']
+        # Final supervised training hyperparameters (used in train_model)
+        self.num_epochs_fin = config.get('num_epochs_fin', 30)
+        self.batch_size_fin = config.get('batch_size_fin', 64)
         self.k = k if k is not None else config['k']
         self.device = device if device is not None else config['device']
 
@@ -310,7 +313,9 @@ class DBN(nn.Module):
         X_train_tensor = torch.tensor(x, dtype=torch.float32)
         y_train_tensor = torch.tensor(y, dtype=torch.long)
         train_dataset = TensorDataset(X_train_tensor, y_train_tensor)
-        train_loader = DataLoader(train_dataset, batch_size=64, shuffle=True)
+        # Use the first layer's configured batch size for the initial dataloader
+        initial_bs = self.batch_size[0] if isinstance(self.batch_size, (list, tuple)) else int(self.batch_size)
+        train_loader = DataLoader(train_dataset, batch_size=initial_bs, shuffle=True)
         # Ensure logging is properly configured
         logging.basicConfig(level=logging.INFO, 
                           format='%(asctime)s - %(levelname)s - %(message)s',
@@ -345,8 +350,10 @@ class DBN(nn.Module):
             tensor_y = input_data.type(torch.FloatTensor)
 
             dataset = torch.utils.data.TensorDataset(tensor_x, tensor_y)
+            # For each subsequent layer, use that layer's configured batch size
+            layer_bs = self.batch_size[i] if isinstance(self.batch_size, (list, tuple)) else int(self.batch_size)
             input_data_loader = torch.utils.data.DataLoader(
-                dataset=dataset, batch_size=self.batch_size[i], shuffle=True
+                dataset=dataset, batch_size=layer_bs, shuffle=True
             )
             print(
                 f"[Layer {i}] batch size = {self.batch_size[i]}, num_batches = {len(input_data_loader)}"
@@ -372,12 +379,13 @@ class DBN(nn.Module):
         X_train_tensor = torch.tensor(X_train, dtype=torch.float32)
         y_train_tensor = torch.tensor(y_train, dtype=torch.long)
         train_dataset = TensorDataset(X_train_tensor, y_train_tensor)
-        train_loader = DataLoader(train_dataset, batch_size=64, shuffle=True)
+        # Use configured final batch size for supervised training
+        train_loader = DataLoader(train_dataset, batch_size=self.batch_size_fin, shuffle=True)
 
         X_val_tensor = torch.tensor(X_val, dtype=torch.float32)
         y_val_tensor = torch.tensor(y_val, dtype=torch.long)
         val_dataset = TensorDataset(X_val_tensor, y_val_tensor)
-        valid_loader = DataLoader(val_dataset, batch_size=64, shuffle=True)
+        valid_loader = DataLoader(val_dataset, batch_size=self.batch_size_fin, shuffle=True)
 
         optimizer = [optim.Adam(m.parameters(), lr=0.001) for m in self.models]
         optimizer.append(optim.Adam(self.fc.parameters(), lr=0.001))

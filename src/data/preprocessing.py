@@ -138,13 +138,12 @@ class DataPreprocessor:
         return categorical_columns
     
     def get_target_columns(self) -> List[str]:
-        """Get target column names based on the dataset"""
-        config = self.dataset_config.get(self.dataset_name, {})
+        """Get target column names based on the dataset configuration"""
         target_cols = []
-        if "target_col" in config:
-            target_cols.append(config["target_col"])
-        if "binary_col" in config:
-            target_cols.append(config["binary_col"])
+        if self.target_col:
+            target_cols.append(self.target_col)
+        if hasattr(self, 'binary_col') and self.binary_col:
+            target_cols.append(self.binary_col)
         return target_cols
     
     def load_data(self, force_reload: bool = False) -> pd.DataFrame:
@@ -228,9 +227,9 @@ class DataPreprocessor:
                 # Fill with appropriate value based on column type
                 for col in self.data.columns:
                     if self.data[col].dtype == 'object':
-                        self.data[col].fillna(self.data[col].mode()[0] )
+                        self.data[col].fillna(self.data[col].mode()[0], inplace=True)
                     else:
-                        self.data[col].fillna(self.data[col].median())
+                        self.data[col].fillna(self.data[col].median(), inplace=True)
                 print("Filled missing values with appropriate default values")
         else:
             raise ValueError("Strategy must be 'drop' or 'fill'")
@@ -388,13 +387,13 @@ class DataPreprocessor:
             stratify=y
         )
         
-        # Split the rest into validation and test
+        # Split the rest into validation and test (preserve distribution)
         test_ratio = self.testing_size / (self.validation_size + self.testing_size)
         X_val, X_test, y_val, y_test = train_test_split(
             X_temp, y_temp,
             test_size=test_ratio,
             random_state=self.random_state,
-            stratify=None
+            stratify=y_temp
         )
         
         print(f"Data dimensions: Training {X_train.shape}, Validation {X_val.shape}, Testing {X_test.shape}")
@@ -405,7 +404,7 @@ class DataPreprocessor:
         if self.data is None:
             raise ValueError("Data not loaded. Please load data first.")
         
-        config = self.dataset_config[self.dataset_name]
+        config = self.dataset_config
         
         print("=" * 50)
         print(f"Exploring {self.dataset_name} data")
@@ -417,9 +416,9 @@ class DataPreprocessor:
         print(f"Number of duplicate rows: {self.data.duplicated().sum()}")
         
         # Display target variable distribution
-        if config["target_col"] in self.data.columns:
+        if self.target_col in self.data.columns:
             print("\nTarget variable distribution:")
-            print(self.data[config["target_col"]].value_counts())
+            print(self.data[self.target_col].value_counts())
         
         # Display data types
         print("\nData types:")
