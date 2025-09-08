@@ -248,11 +248,18 @@ class DataLoader:
         return lambda X: self.scaler.transform(X)
     
     def get_feature_names(self) -> list:
-        """Get the feature names if available."""
-        # This would need to be implemented based on how feature names are stored
-        return []
+        """Get the feature names if available (loaded from feature_names.json)."""
+        return list(self.feature_names) if isinstance(self.feature_names, list) else []
     
     def get_class_names(self) -> list:
-        """Get the class names if available."""
-        # This would need to be implemented based on how class names are stored
+        """Get class names if available (first mapping from label_mappings.json)."""
+        if isinstance(self.label_mappings, dict) and len(self.label_mappings) > 0:
+            # pick the first mapping as class mapping if target not specified
+            first_key = next(iter(self.label_mappings.keys()))
+            mapping = self.label_mappings.get(first_key, {})
+            return list(mapping.keys())
         return []
+
+    def get_label_mappings(self) -> dict:
+        """Return the loaded label mappings dictionary."""
+        return self.label_mappings if isinstance(self.label_mappings, dict) else {}
