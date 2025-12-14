@@ -96,6 +96,13 @@ python -m src.train --dataset UNSW-NB15
 python -m src.evaluate --dataset UNSW-NB15
 ```
 
+### 6. (Optional) Optimize Hyperparameters with PSO
+
+The `HybridModel.optimize_with_pso` helper wraps a Particle Swarm Optimization loop
+to tune SOM, autoencoder, and DBN hyperparameters against a validation set. You can
+define custom search ranges using `ParameterRange` in `src/optimization/pso_optimizer.py`
+or rely on the defaults that derive from `config/config.yaml`.
+
 ## Supported Datasets
 
 1. **UNSW-NB15**: A network intrusion dataset containing modern attack behaviors

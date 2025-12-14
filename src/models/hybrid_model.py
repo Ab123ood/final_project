@@ -1,5 +1,7 @@
 import os
 import json
+import copy
+import math
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple, Any, Union
 
@@ -10,7 +12,7 @@ import yaml
 import matplotlib.pyplot as plt
 import seaborn as sns
 from sklearn.metrics import (
-    accuracy_score, classification_report, f1_score, 
+    accuracy_score, classification_report, f1_score,
     precision_score, recall_score, confusion_matrix
 )
 from sklearn.preprocessing import MinMaxScaler
@@ -21,6 +23,7 @@ from .autoencoder import Autoencoder
 from .DBN import DBN
 from .som_model import SOMModel
 from .model_interface import ModelInterface
+from src.optimization.pso_optimizer import PSOOptimizer, ParameterRange
 
 # Constants
 DEFAULT_CONFIG_PATH = Path(__file__).parent.parent.parent / 'config' / 'config.yaml'
@@ -100,6 +103,20 @@ class HybridModel(ModelInterface):
         self.history: Dict[str, Any] = {}
         self.scaler: MinMaxScaler = MinMaxScaler(feature_range=(0, 1))
         self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+
+    def _default_search_space(self) -> Dict[str, ParameterRange]:
+        """Build default PSO search ranges around current configuration."""
+        som_cfg = self.config.get('som', {})
+        ae_cfg = self.config.get('autoencoder', {})
+        dbn_cfg = self.config.get('dbn', {})
+
+        return {
+            'som_sigma': ParameterRange(0.1, max(0.2, float(som_cfg.get('sigma', 1.0)) * 2)),
+            'som_learning_rate': ParameterRange(0.01, max(0.02, float(som_cfg.get('learning_rate', 0.1)) * 1.5)),
+            'ae_learning_rate': ParameterRange(1e-5, max(1e-5, float(ae_cfg.get('learning_rate', 1e-3)))),
+            'ae_encoding_dim': ParameterRange(8, max(16.0, float(ae_cfg.get('encoding_dim', 32))), int),
+            'dbn_lr_fin': ParameterRange(1e-6, max(1e-5, float(dbn_cfg.get('lr_fin', 1e-4)))),
+        }
         
     def _convert_to_serializable(self, obj: Any) -> Any:
         """Convert numpy types to Python native types for serialization."""
@@ -112,6 +129,26 @@ class HybridModel(ModelInterface):
         elif isinstance(obj, dict):
             return {k: self._convert_to_serializable(v) for k, v in obj.items()}
         return obj
+
+    def _apply_particle_to_config(self, config: Dict[str, Any], particle: Dict[str, Any]) -> Dict[str, Any]:
+        """Map PSO particle values back into a config dictionary."""
+        config = copy.deepcopy(config)
+        config.setdefault('som', {})
+        config.setdefault('autoencoder', {})
+        config.setdefault('dbn', {})
+
+        if 'som_sigma' in particle:
+            config['som']['sigma'] = particle['som_sigma']
+        if 'som_learning_rate' in particle:
+            config['som']['learning_rate'] = particle['som_learning_rate']
+        if 'ae_learning_rate' in particle:
+            config['autoencoder']['learning_rate'] = particle['ae_learning_rate']
+        if 'ae_encoding_dim' in particle:
+            config['autoencoder']['encoding_dim'] = int(particle['ae_encoding_dim'])
+        if 'dbn_lr_fin' in particle:
+            config['dbn']['lr_fin'] = particle['dbn_lr_fin']
+
+        return config
 
     def save(self, path: str) -> None:
         """
@@ -307,6 +344,66 @@ class HybridModel(ModelInterface):
             
         except Exception as e:
             raise RuntimeError(f"Failed to build model components: {e}") from e
+
+    def optimize_with_pso(
+        self,
+        X_train: np.ndarray,
+        y_train: np.ndarray,
+        X_val: np.ndarray,
+        y_val: np.ndarray,
+        search_space: Optional[Dict[str, ParameterRange]] = None,
+        n_particles: Optional[int] = None,
+        n_iterations: Optional[int] = None,
+    ) -> Dict[str, Any]:
+        """Tune SOM/AE/DBN hyperparameters using Particle Swarm Optimization.
+
+        The fitness function maximizes macro F1 on the provided validation set
+        (implemented as minimizing the negative F1).
+        """
+        if y_train is None or y_val is None:
+            raise ValueError("y_train and y_val must be provided for PSO optimization")
+
+        pso_cfg = self.config.get('pso', {})
+        search_space = search_space or self._default_search_space()
+        optimizer = PSOOptimizer(
+            search_space,
+            n_particles=n_particles or pso_cfg.get('n_particles', 10),
+            n_iterations=n_iterations or pso_cfg.get('n_iterations', 20),
+            inertia=pso_cfg.get('w', 0.5),
+            cognitive=pso_cfg.get('c1', 1.0),
+            social=pso_cfg.get('c2', 2.0),
+        )
+
+        def fitness(particle: Dict[str, Any]) -> float:
+            cfg = self._apply_particle_to_config(self.config, particle)
+            candidate = HybridModel(config=cfg)
+            candidate.build(input_dim=X_train.shape[1], num_classes=len(np.unique(y_train)))
+
+            normal_train = X_train[y_train == 0] if len(y_train.shape) == 1 else X_train
+            normal_val = X_val[y_val == 0] if len(y_val.shape) == 1 else X_val
+
+            try:
+                candidate.train(
+                    X_train,
+                    y_train,
+                    X_train_normal=normal_train,
+                    X_val=X_val,
+                    X_val_normal=normal_val,
+                    y_val=y_val,
+                )
+                preds = candidate.predict(X_val)
+                score = f1_score(y_val, preds, average='macro')
+                return -float(score)
+            except Exception as exc:
+                print(f"[PSO][WARN] candidate failed with {exc}; assigning poor fitness")
+                return math.inf
+
+        best_params, history = optimizer.optimize(fitness)
+        if best_params:
+            self.best_params = best_params
+            self.config = self._apply_particle_to_config(self.config, best_params)
+        self.history['pso'] = {'best_score': optimizer.global_best_score, 'history': history}
+        return {'best_params': best_params, 'history': history}
         
     def train(
         self,
